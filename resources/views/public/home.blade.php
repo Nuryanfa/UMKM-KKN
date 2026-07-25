@@ -3,49 +3,88 @@
 @section('title', setting('nama_website', 'Sistem Informasi UMKM Desa') . ' - Beranda')
 
 @section('content')
-<!-- Hero Section -->
+
+@php
+    $banners = \App\Models\Banner::active()->get();
+@endphp
+
+<!-- Hero Section with Banners -->
 <div class="relative bg-white overflow-hidden border-b border-gray-100">
-    <div class="max-w-7xl mx-auto">
-        <div class="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32">
-            <main class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
-                <div class="sm:text-center lg:text-left">
-                    <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl leading-tight">
-                        <span class="block xl:inline">Pusat Informasi &</span>
-                        <span class="block text-primary-600 xl:inline">Katalog UMKM Desa</span>
-                    </h1>
-                    <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
-                        {{ setting('deskripsi_website', 'Temukan berbagai produk unggulan, kerajinan tangan, dan jasa terbaik langsung dari warga desa kami. Mendukung ekonomi lokal untuk desa yang lebih mandiri.') }}
-                    </p>
-                    <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
-                        <div class="rounded-md shadow">
-                            <a href="{{ route('products.index') }}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 md:py-4 md:text-lg transition-colors">
-                                Lihat Katalog
-                            </a>
-                        </div>
-                        <div class="mt-3 sm:mt-0 sm:ml-3">
-                            <a href="{{ route('umkms.index') }}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-primary-700 bg-primary-100 hover:bg-primary-200 md:py-4 md:text-lg transition-colors">
-                                Daftar UMKM
-                            </a>
+    @if($banners->count() > 0)
+        <!-- Slider Implementation -->
+        <div class="relative h-[400px] sm:h-[500px] lg:h-[600px] w-full bg-gray-100 overflow-hidden flex snap-x snap-mandatory overflow-x-auto" style="scrollbar-width: none;">
+            @foreach($banners as $banner)
+                <div class="flex-none w-full h-full relative snap-center">
+                    <img src="{{ $banner->getFotoUrl() }}" alt="{{ $banner->judul }}" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center sm:text-left">
+                            <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl max-w-3xl drop-shadow-md">
+                                {{ $banner->judul }}
+                            </h2>
+                            @if($banner->deskripsi)
+                                <p class="mt-4 text-xl text-gray-100 max-w-2xl drop-shadow">
+                                    {{ $banner->deskripsi }}
+                                </p>
+                            @endif
+                            @if($banner->link_url)
+                                <div class="mt-8">
+                                    <a href="{{ $banner->link_url }}" class="inline-flex rounded-md shadow">
+                                        <span class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-primary-700 bg-white hover:bg-gray-50">
+                                            Selengkapnya
+                                        </span>
+                                    </a>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
-            </main>
+            @endforeach
         </div>
-    </div>
-    <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
-        <div class="h-56 w-full bg-primary-50 sm:h-72 md:h-96 lg:w-full lg:h-full flex items-center justify-center overflow-hidden">
-            <!-- Decorative Pattern or Image -->
-            <div class="absolute inset-0 bg-primary-600 opacity-10 pattern-dots"></div>
-            @if(setting('hero_image'))
-                <img class="h-full w-full object-cover relative z-10" src="{{ asset('storage/' . setting('hero_image')) }}" alt="Hero Image">
+        <!-- Scroll instruction -->
+        @if($banners->count() > 1)
+        <div class="absolute bottom-4 left-0 right-0 flex justify-center space-x-2">
+            <span class="text-white text-xs bg-black bg-opacity-30 px-3 py-1 rounded-full backdrop-blur-sm">Geser untuk melihat banner lain →</span>
+        </div>
+        @endif
+    @else
+        <!-- Fallback to static hero if no banners -->
+        <div class="max-w-7xl mx-auto">
+            <div class="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32 pt-16 sm:pt-24 lg:pt-32">
+                <main class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
+                    <div class="sm:text-center lg:text-left">
+                        <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
+                            <span class="block xl:inline">{{ setting('hero_title', 'Pusat Produk & Jasa') }}</span>
+                            <span class="block text-primary-600">{{ setting('nama_desa', 'Desa Kita') }}</span>
+                        </h1>
+                        <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                            {{ setting('hero_subtitle', 'Temukan berbagai produk unggulan, kerajinan tangan, kuliner khas, dan layanan jasa terbaik langsung dari para pelaku UMKM di desa kami.') }}
+                        </p>
+                        <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
+                            <div class="rounded-md shadow">
+                                <a href="{{ route('products.index') }}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 md:py-4 md:text-lg md:px-10 transition-colors">
+                                    Lihat Katalog
+                                </a>
+                            </div>
+                            <div class="mt-3 sm:mt-0 sm:ml-3">
+                                <a href="{{ route('umkms.index') }}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-primary-700 bg-primary-50 hover:bg-primary-100 md:py-4 md:text-lg md:px-10 transition-colors">
+                                    Daftar UMKM
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+        <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
+            @php $heroImage = setting('hero_image'); @endphp
+            @if($heroImage && \Illuminate\Support\Facades\Storage::disk('public')->exists($heroImage))
+                <img class="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full" src="{{ asset('storage/'.$heroImage) }}" alt="Hero">
             @else
-                <div class="text-primary-300 relative z-10 flex flex-col items-center">
-                    <svg class="w-32 h-32 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                    <span class="text-lg font-medium">UMKM Desa Go Digital</span>
-                </div>
+                <img class="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full" src="https://images.unsplash.com/photo-1556761175-5973dc0f32d7?ixlib=rb-1.2.1&auto=format&fit=crop&w=1600&q=80" alt="UMKM">
             @endif
         </div>
-    </div>
+    @endif
 </div>
 
 <!-- Stats Section -->

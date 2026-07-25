@@ -29,11 +29,9 @@
                         <span>UMKM Desa</span>
                     </a>
                     <nav class="hidden md:ml-8 md:flex md:space-x-8">
-                        <a href="/" class="text-gray-600 hover:text-primary-600 px-3 py-2 text-sm font-medium transition-colors">Beranda</a>
-                        <a href="#" class="text-gray-600 hover:text-primary-600 px-3 py-2 text-sm font-medium transition-colors">Katalog Produk</a>
-                        <a href="#" class="text-gray-600 hover:text-primary-600 px-3 py-2 text-sm font-medium transition-colors">Daftar UMKM</a>
-                        <a href="#" class="text-gray-600 hover:text-primary-600 px-3 py-2 text-sm font-medium transition-colors">Galeri</a>
-                        <a href="#" class="text-gray-600 hover:text-primary-600 px-3 py-2 text-sm font-medium transition-colors">Kontak</a>
+                        <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-primary-600' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 text-sm font-medium transition-colors">Beranda</a>
+                        <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'text-primary-600' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 text-sm font-medium transition-colors">Katalog Produk</a>
+                        <a href="{{ route('umkms.index') }}" class="{{ request()->routeIs('umkms.*') ? 'text-primary-600' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 text-sm font-medium transition-colors">Daftar UMKM</a>
                     </nav>
                 </div>
                 <div class="flex items-center">

@@ -19,10 +19,15 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\UmkmController;
 use App\Http\Controllers\Admin\ProductController;
 
-// Public Routes (sementara return welcome view)
-Route::get('/', function () {
-    return view('layouts.app'); // Nanti diganti jadi home/landing
-});
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KatalogController;
+use App\Http\Controllers\UmkmDirectoryController;
+
+// Public Routes
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/produk', [KatalogController::class, 'index'])->name('products.index');
+Route::get('/umkm', [UmkmDirectoryController::class, 'index'])->name('umkms.index');
+Route::get('/umkm/{slug}', [UmkmDirectoryController::class, 'show'])->name('umkms.show');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');

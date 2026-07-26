@@ -8,202 +8,238 @@
     $banners = \App\Models\Banner::active()->get();
 @endphp
 
-<!-- Hero Section with Banners -->
-<div class="relative bg-white overflow-hidden border-b border-gray-100">
+<!-- Immersive Hero Section -->
+<div class="relative bg-dark overflow-hidden min-h-[90vh] flex items-center">
     @if($banners->count() > 0)
-        <!-- Slider Implementation -->
-        <div class="relative h-[400px] sm:h-[500px] lg:h-[600px] w-full bg-gray-100 overflow-hidden flex snap-x snap-mandatory overflow-x-auto" style="scrollbar-width: none;">
-            @foreach($banners as $banner)
-                <div class="flex-none w-full h-full relative snap-center">
-                    <img src="{{ $banner->getFotoUrl() }}" alt="{{ $banner->judul }}" class="absolute inset-0 w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-black bg-opacity-40"></div>
-                    <div class="absolute inset-0 flex items-center">
-                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center sm:text-left">
-                            <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl max-w-3xl drop-shadow-md">
+        <!-- Slider Implementation (Fading instead of snapping for premium feel) -->
+        <div class="absolute inset-0 w-full h-full" x-data="{ activeSlide: 0, slides: {{ $banners->count() }} }" x-init="setInterval(() => { activeSlide = activeSlide === slides - 1 ? 0 : activeSlide + 1 }, 5000)">
+            @foreach($banners as $index => $banner)
+                <div class="absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out" 
+                     x-show="activeSlide === {{ $index }}"
+                     x-transition:enter="opacity-0"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
+                     x-transition:leave="opacity-100"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"
+                     style="display: {{ $index === 0 ? 'block' : 'none' }};">
+                    <img src="{{ $banner->getFotoUrl() }}" alt="{{ $banner->judul }}" class="absolute inset-0 w-full h-full object-cover transform scale-105 transition-transform duration-[10000ms] ease-out" :class="{'scale-100': activeSlide === {{ $index }}}">
+                    <!-- Premium Gradient Overlay -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-dark/90 via-dark/60 to-transparent"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark via-transparent to-transparent opacity-80"></div>
+                </div>
+            @endforeach
+            
+            <!-- Banner Content over the slider -->
+            <div class="absolute inset-0 flex items-center z-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                    @foreach($banners as $index => $banner)
+                        <div x-show="activeSlide === {{ $index }}" 
+                             x-transition:enter="transition ease-out duration-700 delay-300"
+                             x-transition:enter-start="opacity-0 translate-y-8"
+                             x-transition:enter-end="opacity-100 translate-y-0"
+                             style="display: {{ $index === 0 ? 'block' : 'none' }};"
+                             class="max-w-3xl">
+                            <span class="inline-block py-1 px-3 rounded-full bg-primary-500/20 text-primary-300 text-sm font-semibold tracking-wider uppercase mb-4 border border-primary-500/30 backdrop-blur-sm">
+                                UMKM Unggulan
+                            </span>
+                            <h2 class="text-4xl md:text-5xl lg:text-7xl font-extrabold text-white leading-tight mb-6 drop-shadow-lg tracking-tight">
                                 {{ $banner->judul }}
                             </h2>
                             @if($banner->deskripsi)
-                                <p class="mt-4 text-xl text-gray-100 max-w-2xl drop-shadow">
+                                <p class="text-lg md:text-xl text-gray-200 mb-8 max-w-2xl leading-relaxed">
                                     {{ $banner->deskripsi }}
                                 </p>
                             @endif
                             @if($banner->link_url)
-                                <div class="mt-8">
-                                    <a href="{{ $banner->link_url }}" class="inline-flex rounded-md shadow">
-                                        <span class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-primary-700 bg-white hover:bg-gray-50">
-                                            Selengkapnya
-                                        </span>
-                                    </a>
-                                </div>
+                                <a href="{{ $banner->link_url }}" class="btn-primary rounded-full px-8 py-4 text-lg">
+                                    Lihat Selengkapnya
+                                    <svg class="ml-2 -mr-1 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                                </a>
                             @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            
+            <!-- Indicators -->
+            @if($banners->count() > 1)
+            <div class="absolute bottom-10 left-0 right-0 flex justify-center space-x-3 z-20">
+                @foreach($banners as $index => $banner)
+                    <button @click="activeSlide = {{ $index }}" 
+                            class="w-12 h-1.5 rounded-full transition-all duration-300 focus:outline-none"
+                            :class="{'bg-primary-500 w-12': activeSlide === {{ $index }}, 'bg-white/30 hover:bg-white/50 w-6': activeSlide !== {{ $index }}}">
+                    </button>
+                @endforeach
+            </div>
+            @endif
+        </div>
+    @else
+        <!-- Fallback to static hero if no banners -->
+        <div class="absolute inset-0">
+            @php $heroImage = setting('hero_image'); @endphp
+            @if($heroImage && \Illuminate\Support\Facades\Storage::disk('public')->exists($heroImage))
+                <img class="w-full h-full object-cover" src="{{ asset('storage/'.$heroImage) }}" alt="Hero">
+            @else
+                <img class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1556761175-5973dc0f32d7?ixlib=rb-1.2.1&auto=format&fit=crop&w=1600&q=80" alt="UMKM">
+            @endif
+            <div class="absolute inset-0 bg-gradient-to-r from-dark/95 via-dark/80 to-dark/40"></div>
+            <div class="absolute inset-0 pattern-grid opacity-20"></div>
+        </div>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center pt-20">
+            <div class="md:w-3/5 text-center md:text-left mb-12 md:mb-0 animate-fade-in-up">
+                <span class="inline-block py-1 px-3 rounded-full bg-primary-500/20 text-primary-300 text-sm font-semibold tracking-wider uppercase mb-4 border border-primary-500/30 backdrop-blur-sm">
+                    Jelajahi Potensi Lokal
+                </span>
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-tight mb-6">
+                    <span class="block">{{ setting('hero_title', 'Pusat Produk & Jasa') }}</span>
+                    <span class="block text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-primary-200">{{ setting('nama_desa', 'Desa Kita') }}</span>
+                </h1>
+                <p class="mt-4 text-lg md:text-xl text-gray-300 max-w-2xl mx-auto md:mx-0 mb-8 leading-relaxed">
+                    {{ setting('hero_subtitle', 'Temukan berbagai produk unggulan, kerajinan tangan, kuliner khas, dan layanan jasa terbaik langsung dari para pelaku UMKM di desa kami.') }}
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                    <a href="{{ route('products.index') }}" class="btn-primary px-8 py-4 rounded-full text-lg shadow-primary-500/30">
+                        Mulai Belanja
+                        <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                    </a>
+                    <a href="{{ route('umkms.index') }}" class="inline-flex justify-center items-center px-8 py-4 border-2 border-white/20 text-lg font-medium rounded-full text-white bg-white/5 hover:bg-white/10 backdrop-blur-sm transition-all duration-300">
+                        Lihat Daftar UMKM
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Glassmorphism Floating Card -->
+            <div class="md:w-2/5 hidden md:block">
+                <div class="relative w-full max-w-sm mx-auto animate-float">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-primary-500 to-secondary-500 rounded-3xl blur-2xl opacity-40"></div>
+                    <div class="relative bg-white/10 backdrop-blur-xl border border-white/20 p-8 rounded-3xl shadow-2xl">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-white font-semibold text-lg">Statistik Desa</h3>
+                            <svg class="w-6 h-6 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        </div>
+                        <div class="space-y-6">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-primary-500/20 flex items-center justify-center text-primary-400">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                </div>
+                                <div>
+                                    <p class="text-3xl font-bold text-white">{{ \App\Models\Umkm::count() }}</p>
+                                    <p class="text-gray-400 text-sm">UMKM Terdaftar</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-secondary-500/20 flex items-center justify-center text-secondary-400">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                                </div>
+                                <div>
+                                    <p class="text-3xl font-bold text-white">{{ \App\Models\Product::count() }}</p>
+                                    <p class="text-gray-400 text-sm">Produk Tersedia</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            @endforeach
-        </div>
-        <!-- Scroll instruction -->
-        @if($banners->count() > 1)
-        <div class="absolute bottom-4 left-0 right-0 flex justify-center space-x-2">
-            <span class="text-white text-xs bg-black bg-opacity-30 px-3 py-1 rounded-full backdrop-blur-sm">Geser untuk melihat banner lain →</span>
-        </div>
-        @endif
-    @else
-        <!-- Fallback to static hero if no banners -->
-        <div class="max-w-7xl mx-auto">
-            <div class="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32 pt-16 sm:pt-24 lg:pt-32">
-                <main class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
-                    <div class="sm:text-center lg:text-left">
-                        <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
-                            <span class="block xl:inline">{{ setting('hero_title', 'Pusat Produk & Jasa') }}</span>
-                            <span class="block text-primary-600">{{ setting('nama_desa', 'Desa Kita') }}</span>
-                        </h1>
-                        <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
-                            {{ setting('hero_subtitle', 'Temukan berbagai produk unggulan, kerajinan tangan, kuliner khas, dan layanan jasa terbaik langsung dari para pelaku UMKM di desa kami.') }}
-                        </p>
-                        <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
-                            <div class="rounded-md shadow">
-                                <a href="{{ route('products.index') }}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 md:py-4 md:text-lg md:px-10 transition-colors">
-                                    Lihat Katalog
-                                </a>
-                            </div>
-                            <div class="mt-3 sm:mt-0 sm:ml-3">
-                                <a href="{{ route('umkms.index') }}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-primary-700 bg-primary-50 hover:bg-primary-100 md:py-4 md:text-lg md:px-10 transition-colors">
-                                    Daftar UMKM
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </main>
             </div>
-        </div>
-        <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
-            @php $heroImage = setting('hero_image'); @endphp
-            @if($heroImage && \Illuminate\Support\Facades\Storage::disk('public')->exists($heroImage))
-                <img class="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full" src="{{ asset('storage/'.$heroImage) }}" alt="Hero">
-            @else
-                <img class="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full" src="https://images.unsplash.com/photo-1556761175-5973dc0f32d7?ixlib=rb-1.2.1&auto=format&fit=crop&w=1600&q=80" alt="UMKM">
-            @endif
         </div>
     @endif
 </div>
 
-<!-- Stats Section -->
-<div class="bg-primary-700">
-    <div class="max-w-7xl mx-auto py-12 px-4 sm:py-16 sm:px-6 lg:px-8 lg:py-16">
-        <div class="max-w-4xl mx-auto text-center">
-            <h2 class="text-3xl font-extrabold text-white sm:text-4xl">
-                Tumbuh Bersama Ekonomi Desa
-            </h2>
-            <p class="mt-3 text-xl text-primary-200 sm:mt-4">
-                Dukung terus pelaku usaha mikro, kecil, dan menengah lokal.
-            </p>
-        </div>
-        <dl class="mt-10 text-center sm:max-w-3xl sm:mx-auto sm:grid sm:grid-cols-2 sm:gap-8">
-            <div class="flex flex-col">
-                <dt class="order-2 mt-2 text-lg leading-6 font-medium text-primary-200">
-                    UMKM Terdaftar
-                </dt>
-                <dd class="order-1 text-5xl font-extrabold text-white">
-                    {{ $stats['umkm'] }}
-                </dd>
-            </div>
-            <div class="flex flex-col mt-10 sm:mt-0">
-                <dt class="order-2 mt-2 text-lg leading-6 font-medium text-primary-200">
-                    Produk & Jasa
-                </dt>
-                <dd class="order-1 text-5xl font-extrabold text-white">
-                    {{ $stats['produk'] }}
-                </dd>
-            </div>
-        </dl>
-    </div>
-</div>
-
-<!-- Categories Section -->
-@if($categories->count() > 0)
-<div class="bg-gray-50 py-16 sm:py-24">
+<!-- Modern Categories Section -->
+<div class="py-20 bg-slate-50 relative">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center">
-            <h2 class="text-base font-semibold text-primary-600 tracking-wide uppercase">Kategori</h2>
-            <p class="mt-1 text-3xl font-extrabold text-gray-900 sm:text-4xl sm:tracking-tight">Pilihan Produk & Jasa</p>
-            <p class="max-w-xl mt-5 mx-auto text-xl text-gray-500">Jelajahi berbagai penawaran menarik dari warga desa berdasarkan kategorinya.</p>
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="text-primary-600 font-semibold tracking-wide uppercase text-sm mb-2">Kategori</h2>
+            <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                Jelajahi Berdasarkan Kategori
+            </p>
+            <div class="w-24 h-1 bg-gradient-to-r from-primary-500 to-primary-200 mx-auto mt-6 rounded-full"></div>
         </div>
 
-        <div class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            @foreach($categories as $category)
-                <a href="{{ route('products.index', ['kategori' => $category->slug]) }}" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 text-center hover:shadow-md hover:border-primary-300 transition-all group">
-                    <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">{{ $category->icon ?? '🛍️' }}</div>
-                    <h3 class="text-sm font-medium text-gray-900 group-hover:text-primary-600">{{ $category->nama }}</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+            @foreach(\App\Models\Category::all() as $category)
+                <a href="{{ route('products.index', ['kategori' => $category->id]) }}" class="group block">
+                    <div class="bg-white rounded-2xl p-6 text-center shadow-soft hover:shadow-xl hover:-translate-y-2 transition-all duration-300 border border-gray-100">
+                        <div class="mx-auto h-16 w-16 bg-primary-50 text-primary-600 rounded-2xl flex items-center justify-center mb-4 group-hover:bg-primary-600 group-hover:text-white transition-colors duration-300">
+                            <!-- Icon logic (Fallback to generic if specific not found) -->
+                            <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                @if(stripos($category->nama, 'makan') !== false || stripos($category->nama, 'kulin') !== false)
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 15a2 2 0 01-2 2H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4zM21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path>
+                                @elseif(stripos($category->nama, 'minum') !== false)
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.958 17.958 0 0112 21a17.958 17.958 0 01-8.716-6.747m0 0A8.959 8.959 0 013 12c0-.778.099-1.533.284-2.253"></path>
+                                @else
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                @endif
+                            </svg>
+                        </div>
+                        <h3 class="text-sm font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">{{ $category->nama }}</h3>
+                        <p class="text-xs text-gray-500 mt-1">{{ $category->products()->count() }} Produk</p>
+                    </div>
                 </a>
             @endforeach
         </div>
     </div>
 </div>
-@endif
 
-<!-- Featured Products Section -->
+<!-- Premium Featured Products Section -->
+@php
+    $featuredProducts = \App\Models\Product::with('umkm')->latest()->take(8)->get();
+@endphp
 @if($featuredProducts->count() > 0)
-<div class="bg-white py-16 sm:py-24">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between mb-12">
+<div class="py-24 bg-white relative overflow-hidden">
+    <!-- Decorative background elements -->
+    <div class="absolute top-0 right-0 -mr-32 -mt-32 w-96 h-96 rounded-full bg-primary-50 opacity-50 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 -ml-32 -mb-32 w-96 h-96 rounded-full bg-secondary-50 opacity-50 blur-3xl"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
             <div>
-                <h2 class="text-base font-semibold text-primary-600 tracking-wide uppercase">Rekomendasi</h2>
-                <p class="mt-1 text-3xl font-extrabold text-gray-900 sm:text-4xl sm:tracking-tight">Produk Unggulan</p>
+                <h2 class="text-primary-600 font-semibold tracking-wide uppercase text-sm mb-2">Terbaru</h2>
+                <h3 class="text-3xl font-extrabold text-gray-900 tracking-tight">Produk Unggulan</h3>
             </div>
-            <a href="{{ route('products.index') }}" class="hidden sm:inline-flex items-center text-primary-600 hover:text-primary-500 font-medium">
-                Lihat Semua
-                <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+            <a href="{{ route('products.index') }}" class="group text-primary-600 font-medium hover:text-primary-700 flex items-center transition-colors">
+                Lihat semua produk
+                <svg class="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
             </a>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             @foreach($featuredProducts as $product)
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col hover:shadow-lg transition-shadow">
-                    <!-- Image -->
-                    <div class="aspect-w-1 aspect-h-1 bg-gray-200 overflow-hidden group relative">
-                        <img src="{{ $product->getFotoUrl() }}" alt="{{ $product->nama_produk }}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300">
-                        @if($product->stok_status == 'preorder')
-                            <div class="absolute top-2 right-2 bg-yellow-100 text-yellow-800 text-xs font-bold px-2 py-1 rounded-md">PRE-ORDER</div>
-                        @elseif($product->stok_status == 'habis')
-                            <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-                                <span class="bg-red-500 text-white font-bold px-3 py-1 rounded-md">HABIS</span>
+                <div class="glass-card bg-white group flex flex-col overflow-hidden h-full">
+                    <div class="relative w-full aspect-w-1 aspect-h-1 bg-gray-100 overflow-hidden">
+                        @if($product->getFotoUrl())
+                            <img src="{{ $product->getFotoUrl() }}" alt="{{ $product->nama }}" class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500">
+                        @else
+                            <div class="w-full h-full flex items-center justify-center text-gray-400">
+                                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                             </div>
                         @endif
-                        <div class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-gray-800 text-xs font-semibold px-2 py-1 rounded-md shadow-sm">
-                            {{ $product->category->nama ?? 'Umum' }}
+                        <div class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 text-xs font-bold text-primary-700 shadow-sm border border-white/50">
+                            Rp {{ number_format($product->harga, 0, ',', '.') }}
                         </div>
                     </div>
                     
-                    <!-- Content -->
-                    <div class="p-5 flex-1 flex flex-col">
-                        <div class="mb-2">
-                            <a href="{{ route('umkms.show', $product->umkm->slug) }}" class="text-xs text-primary-600 font-medium hover:underline">{{ $product->umkm->nama_umkm }}</a>
-                        </div>
-                        <h3 class="text-lg font-bold text-gray-900 mb-1 leading-tight">{{ $product->nama_produk }}</h3>
-                        <p class="text-sm text-gray-500 mb-4 line-clamp-2 flex-1">{{ $product->deskripsi }}</p>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <p class="text-xs font-medium text-secondary-600 mb-1 tracking-wide uppercase">{{ $product->category->nama ?? 'Umum' }}</p>
+                        <h4 class="text-lg font-bold text-gray-900 mb-2 line-clamp-1 group-hover:text-primary-600 transition-colors">{{ $product->nama }}</h4>
+                        <p class="text-sm text-gray-500 line-clamp-2 mb-4 flex-grow">{{ $product->deskripsi }}</p>
                         
-                        <div class="flex items-center justify-between mt-auto pt-4 border-t border-gray-100">
-                            <span class="text-lg font-bold text-gray-900">
-                                {{ $product->getHargaFormatted() }}
-                                @if($product->satuan)
-                                    <span class="text-xs font-normal text-gray-500">/{{ $product->satuan }}</span>
-                                @endif
-                            </span>
-                            
-                            <a href="{{ $product->whatsappOrderUrl() }}" target="_blank" class="w-10 h-10 rounded-full bg-green-50 text-green-600 flex items-center justify-center hover:bg-green-600 hover:text-white transition-colors" title="Pesan via WhatsApp">
-                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 21.055a8.96 8.96 0 01-4.577-1.258l-.33-.195-3.393.89.904-3.308-.215-.34a8.963 8.963 0 01-1.378-4.79C3.042 7.03 7.07 3 12.031 3c4.962 0 8.99 4.029 8.99 8.99 0 4.962-4.028 8.99-8.99 8.99h-.001v.075zm0-16.326c-4.032 0-7.31 3.277-7.31 7.31 0 1.58.5 3.09 1.455 4.3l.115.148-.532 1.944 1.996-.523.155.092a7.288 7.288 0 003.882 1.114v-.001c4.032 0 7.31-3.277 7.31-7.31 0-4.031-3.278-7.31-7.31-7.31zm3.834 10.02c-.21-.105-1.24-.613-1.433-.683-.192-.07-.333-.105-.473.105-.14.21-.543.682-.665.823-.122.14-.245.157-.455.052-2.124-1.064-3.28-2.115-4.58-4.32-.122-.21-.013-.323.091-.428.095-.095.21-.245.315-.367.105-.122.14-.21.21-.35.07-.14.035-.262-.017-.367-.052-.105-.473-1.137-.648-1.557-.17-.41-.34-.356-.473-.362-.122-.006-.263-.007-.403-.007a.774.774 0 00-.56.262c-.193.21-.735.717-.735 1.75 0 1.032.753 2.03 8.58 2.152.122.14 1.557 2.379 3.78 3.324.524.223.935.355 1.255.455.526.166 1.004.142 1.385.087.426-.062 1.24-.507 1.415-1.002.175-.495.175-.92.122-1.002-.052-.082-.192-.128-.402-.234z"/></svg>
+                        <div class="mt-auto pt-4 border-t border-gray-100">
+                            <a href="{{ route('umkms.show', $product->umkm->id) }}" class="flex items-center group/umkm">
+                                <div class="w-8 h-8 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+                                    @if($product->umkm->getFotoUrl())
+                                        <img src="{{ $product->umkm->getFotoUrl() }}" class="w-full h-full object-cover">
+                                    @else
+                                        {{ substr($product->umkm->nama_umkm, 0, 1) }}
+                                    @endif
+                                </div>
+                                <span class="ml-3 text-sm font-medium text-gray-700 group-hover/umkm:text-primary-600 truncate transition-colors">{{ $product->umkm->nama_umkm }}</span>
                             </a>
                         </div>
                     </div>
                 </div>
             @endforeach
-        </div>
-        
-        <div class="mt-8 text-center sm:hidden">
-            <a href="{{ route('products.index') }}" class="inline-flex items-center text-primary-600 hover:text-primary-500 font-medium">
-                Lihat Semua Produk
-                <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-            </a>
         </div>
     </div>
 </div>

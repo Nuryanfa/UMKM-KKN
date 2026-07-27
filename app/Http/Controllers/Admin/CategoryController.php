@@ -11,7 +11,7 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::orderBy('urutan')->get();
+        $categories = Category::orderBy('urutan')->paginate(10);
         return view('admin.categories.index', compact('categories'));
     }
 

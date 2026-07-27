@@ -3,109 +3,133 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Admin Dashboard') - {{ setting('nama_website') }}</title>
+    <title>@yield('title', 'Admin Dashboard') - {{ setting('nama_website', 'Desa Mandiri') }}</title>
     
-    <!-- Fonts -->
+    <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
     <!-- Styles / Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
 </head>
-<body class="font-sans antialiased text-gray-800 bg-gray-100">
+<body class="font-sans antialiased text-on-surface bg-surface-dim selection:bg-primary-container selection:text-on-primary-container">
     
     <div class="flex h-screen overflow-hidden">
         
         <!-- Sidebar -->
-        <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex md:flex-col shadow-sm z-10">
-            <div class="h-16 flex items-center px-6 border-b border-gray-200">
-                <span class="text-xl font-bold text-primary-600">Admin Panel</span>
+        <aside class="w-64 bg-white border-r border-border-low-contrast hidden md:flex md:flex-col shadow-sm z-20">
+            <div class="h-16 flex items-center px-6 border-b border-border-low-contrast bg-white">
+                <span class="font-display text-xl font-bold text-primary flex items-center gap-2">
+                    <span class="material-symbols-outlined">storefront</span>
+                    Warung Desa
+                </span>
             </div>
             
-            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('admin.dashboard') ? 'bg-primary-50 text-primary-700' : 'text-gray-700 hover:bg-gray-50' }}">
-                    <svg class="mr-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            <nav class="flex-1 overflow-y-auto py-6 px-4 space-y-1">
+                <p class="px-3 text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2">Seller Portal</p>
+                
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center px-3 py-2.5 text-sm font-semibold rounded-lg transition-colors {{ request()->routeIs('admin.dashboard') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-variant hover:bg-soft-beige hover:text-primary' }}">
+                    <span class="material-symbols-outlined mr-3 text-[20px] {{ request()->routeIs('admin.dashboard') ? 'text-white' : '' }}">dashboard</span>
                     Dashboard
                 </a>
                 
-                <div class="pt-4 pb-2">
-                    <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Kelola Konten</p>
-                </div>
-                
-                <a href="{{ route('admin.umkms.index') ?? '#' }}" class="flex items-center px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.umkms.*') ? 'bg-primary-50 text-primary-700' : 'text-gray-700 hover:bg-gray-50' }} rounded-md">
-                    <svg class="mr-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                    Data UMKM
-                </a>
-                
-                <a href="{{ route('admin.products.index') ?? '#' }}" class="flex items-center px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.products.*') ? 'bg-primary-50 text-primary-700' : 'text-gray-700 hover:bg-gray-50' }} rounded-md">
-                    <svg class="mr-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                    Produk
+                <a href="{{ route('admin.products.index') }}" class="flex items-center px-3 py-2.5 text-sm font-semibold rounded-lg transition-colors {{ request()->routeIs('admin.products.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-variant hover:bg-soft-beige hover:text-primary' }}">
+                    <span class="material-symbols-outlined mr-3 text-[20px] {{ request()->routeIs('admin.products.*') ? 'text-white' : '' }}">inventory_2</span>
+                    Produk Saya
                 </a>
 
-                <a href="{{ route('admin.categories.index') }}" class="flex items-center px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.categories.*') ? 'bg-primary-50 text-primary-700' : 'text-gray-700 hover:bg-gray-50' }} rounded-md">
-                    <svg class="mr-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                <a href="{{ route('admin.categories.index') }}" class="flex items-center px-3 py-2.5 text-sm font-semibold rounded-lg transition-colors {{ request()->routeIs('admin.categories.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-variant hover:bg-soft-beige hover:text-primary' }}">
+                    <span class="material-symbols-outlined mr-3 text-[20px] {{ request()->routeIs('admin.categories.*') ? 'text-white' : '' }}">category</span>
                     Kategori
                 </a>
-                
-                <div class="pt-4 pb-2">
-                    <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Pengaturan</p>
+
+                <a href="{{ route('admin.umkms.index') }}" class="flex items-center px-3 py-2.5 text-sm font-semibold rounded-lg transition-colors {{ request()->routeIs('admin.umkms.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-variant hover:bg-soft-beige hover:text-primary' }}">
+                    <span class="material-symbols-outlined mr-3 text-[20px] {{ request()->routeIs('admin.umkms.*') ? 'text-white' : '' }}">group</span>
+                    Data UMKM
+                </a>
+
+                <div class="pt-6 pb-2">
+                    <p class="px-3 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Media & Promosi</p>
                 </div>
                 
-                <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-50">
-                    <svg class="mr-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    Sistem
+                <a href="{{ route('admin.banners.index') }}" class="flex items-center px-3 py-2.5 text-sm font-semibold rounded-lg transition-colors {{ request()->routeIs('admin.banners.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-variant hover:bg-soft-beige hover:text-primary' }}">
+                    <span class="material-symbols-outlined mr-3 text-[20px] {{ request()->routeIs('admin.banners.*') ? 'text-white' : '' }}">view_carousel</span>
+                    Banner Slider
+                </a>
+                
+                <a href="{{ route('admin.galleries.index') }}" class="flex items-center px-3 py-2.5 text-sm font-semibold rounded-lg transition-colors {{ request()->routeIs('admin.galleries.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-variant hover:bg-soft-beige hover:text-primary' }}">
+                    <span class="material-symbols-outlined mr-3 text-[20px] {{ request()->routeIs('admin.galleries.*') ? 'text-white' : '' }}">photo_library</span>
+                    Galeri Desa
+                </a>
+                
+                <div class="pt-6 pb-2">
+                    <p class="px-3 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Sistem</p>
+                </div>
+                
+                <a href="{{ route('admin.settings.index') }}" class="flex items-center px-3 py-2.5 text-sm font-semibold rounded-lg transition-colors {{ request()->routeIs('admin.settings.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-variant hover:bg-soft-beige hover:text-primary' }}">
+                    <span class="material-symbols-outlined mr-3 text-[20px] {{ request()->routeIs('admin.settings.*') ? 'text-white' : '' }}">settings</span>
+                    Pengaturan
+                </a>
+
+                <a href="/" target="_blank" class="flex items-center px-3 py-2.5 text-sm font-semibold text-on-surface-variant rounded-lg transition-colors hover:bg-soft-beige hover:text-primary">
+                    <span class="material-symbols-outlined mr-3 text-[20px]">open_in_new</span>
+                    Lihat Website
                 </a>
             </nav>
         </aside>
 
         <!-- Main Content Wrapper -->
-        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
             
             <!-- Topbar -->
-            <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-4 sm:px-6 z-10">
+            <header class="bg-white border-b border-border-low-contrast h-16 flex items-center justify-between px-4 sm:px-6 z-10 sticky top-0 shadow-sm">
                 <div class="flex items-center">
-                    <!-- Mobile Menu Button -->
-                    <button type="button" class="md:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500">
-                        <span class="sr-only">Open sidebar</span>
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
+                    <button type="button" class="md:hidden p-2 rounded-lg text-on-surface-variant hover:bg-soft-beige hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary mr-2">
+                        <span class="material-symbols-outlined">menu</span>
                     </button>
                     <div class="hidden md:block">
-                        <h1 class="text-xl font-semibold text-gray-900">@yield('header', 'Dashboard')</h1>
+                        <!-- Breadcrumbs or minor title could go here -->
+                        <span class="text-sm font-medium text-on-surface-variant">Admin / <span class="text-primary font-bold">@yield('header', 'Dashboard')</span></span>
                     </div>
                 </div>
                 
                 <div class="flex items-center space-x-4">
-                    <span class="text-sm font-medium text-gray-700">{{ auth()->user()->name ?? 'Admin' }}</span>
+                    <a href="{{ route('contact') }}" target="_blank" class="hidden sm:flex items-center text-sm font-semibold text-on-surface-variant hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined mr-1 text-[20px]">help</span> Bantuan
+                    </a>
                     
-                    <form method="POST" action="{{ route('logout') }}">
+                    <div class="h-6 w-px bg-border-low-contrast hidden sm:block"></div>
+                    
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-soft-beige flex items-center justify-center text-primary font-bold">
+                            {{ substr(auth()->user()->name ?? 'A', 0, 1) }}
+                        </div>
+                        <span class="text-sm font-bold text-on-surface hidden md:block">{{ auth()->user()->name ?? 'Admin' }}</span>
+                    </div>
+                    
+                    <form method="POST" action="{{ route('logout') }}" class="ml-2">
                         @csrf
-                        <button type="submit" class="text-sm text-red-600 hover:text-red-800 font-medium px-3 py-2 rounded-md hover:bg-red-50 transition-colors">
-                            Logout
+                        <button type="submit" class="flex items-center text-sm font-semibold text-error hover:text-error-container hover:bg-error/10 px-3 py-2 rounded-lg transition-colors">
+                            <span class="material-symbols-outlined mr-1 text-[20px]">logout</span> <span class="hidden sm:inline">Keluar</span>
                         </button>
                     </form>
                 </div>
             </header>
 
             <!-- Main Scrollable Content -->
-            <main class="flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6 lg:p-8">
-                @if (session('success'))
-                    <div class="mb-4 bg-green-50 border-l-4 border-green-400 p-4 rounded-md">
-                        <div class="flex">
-                            <div class="flex-shrink-0">
-                                <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
-                            </div>
-                            <div class="ml-3">
-                                <p class="text-sm text-green-700">{{ session('success') }}</p>
-                            </div>
-                        </div>
-                    </div>
-                @endif
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
+                <!-- Background Pattern -->
+                <div class="absolute inset-0 z-0 opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
                 
-                @yield('content')
-                
+                <div class="relative z-10 max-w-container-max mx-auto">
+                    @yield('content')
+                </div>
             </main>
         </div>
     </div>

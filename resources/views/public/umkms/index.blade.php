@@ -1,117 +1,101 @@
 @extends('layouts.app')
 
-@section('title', 'Direktori UMKM - ' . setting('nama_website', 'Sistem Informasi UMKM Desa'))
+@section('title', 'Direktori UMKM - ' . setting('nama_website', 'Desa Mandiri'))
 
 @section('content')
-<!-- Premium Header -->
-<div class="relative bg-dark py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
-    <!-- Decorative Elements -->
-    <div class="absolute inset-0 pattern-dots opacity-20 text-primary-500"></div>
-    <div class="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 rounded-full bg-primary-600 blur-3xl opacity-30"></div>
+
+<main class="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-stack-lg md:py-section-gap flex flex-col gap-stack-lg">
     
-    <div class="relative max-w-7xl mx-auto text-center z-10 animate-fade-in-up">
-        <span class="inline-block py-1 px-3 rounded-full bg-white/10 text-white text-sm font-semibold tracking-wider uppercase mb-4 border border-white/20 backdrop-blur-sm">
-            Mitra Kami
-        </span>
-        <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-md">
-            Direktori UMKM Desa
-        </h1>
-        <p class="mt-4 text-xl text-gray-300 max-w-2xl mx-auto">
-            Mengenal lebih dekat para pelaku usaha mikro, kecil, dan menengah yang menjadi penggerak ekonomi desa kami.
-        </p>
-    </div>
-</div>
+    {{-- Breadcrumbs --}}
+    <nav class="flex items-center gap-2 text-label-sm text-on-surface-variant mb-4">
+        <a class="hover:text-primary transition-colors" href="{{ route('home') }}">Beranda</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-on-surface font-semibold">Direktori UMKM</span>
+    </nav>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <!-- Sleek Search Bar -->
-    <div class="max-w-3xl mx-auto mb-16 relative z-20 -mt-24">
-        <form action="{{ route('umkms.index') }}" method="GET" class="bg-white p-2 rounded-2xl shadow-xl flex border border-gray-100">
-            <div class="relative flex-grow flex items-center">
-                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </div>
-                <input type="text" name="search" value="{{ request('search') }}" class="block w-full pl-12 pr-4 py-4 border-0 bg-transparent text-gray-900 placeholder-gray-400 focus:ring-0 text-lg" placeholder="Cari nama UMKM atau pemilik...">
-            </div>
-            <button type="submit" class="btn-primary py-3 px-8 rounded-xl shrink-0">
-                Cari
-            </button>
+    {{-- Page Header --}}
+    <div class="mb-stack-lg">
+        <h1 class="font-display text-display-lg text-on-surface mb-stack-sm">Direktori UMKM Desa</h1>
+        <p class="text-body-lg text-on-surface-variant max-w-2xl">Kenali para pengrajin dan pengusaha lokal yang menjadi tulang punggung ekonomi desa kami.</p>
+    </div>
+
+    {{-- Search & Filter --}}
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-stack-md bg-white p-stack-md rounded-xl border border-border-low-contrast ambient-shadow">
+        <form action="{{ route('umkms.index') }}" method="GET" class="relative w-full sm:w-96">
+            @if(request('kategori'))
+                <input type="hidden" name="kategori" value="{{ request('kategori') }}">
+            @endif
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-primary">search</span>
+            <input name="q" value="{{ request('q') }}" class="w-full pl-12 pr-4 py-3 bg-soft-beige border-none rounded-full text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:bg-white transition-colors" placeholder="Cari UMKM..." type="text">
         </form>
+        <div class="flex items-center gap-stack-sm w-full sm:w-auto">
+            <span class="text-label-md text-on-surface-variant whitespace-nowrap">Kategori:</span>
+            <select onchange="window.location.href='{{ route('umkms.index') }}?kategori=' + this.value + '{{ request('q') ? '&q='.request('q') : '' }}'" class="bg-soft-beige border-none text-body-md text-on-surface rounded-lg py-2 pl-4 pr-10 focus:ring-2 focus:ring-primary cursor-pointer w-full sm:w-auto">
+                <option value="">Semua</option>
+                @foreach($categories as $category)
+                    <option value="{{ $category->slug }}" {{ request('kategori') == $category->slug ? 'selected' : '' }}>{{ $category->nama }}</option>
+                @endforeach
+            </select>
+        </div>
     </div>
 
-    @if(request('search'))
-        <div class="mb-10 flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-gray-100 max-w-7xl mx-auto">
-            <h2 class="text-lg font-medium text-gray-800">
-                Pencarian untuk: <span class="font-bold text-primary-600">"{{ request('search') }}"</span>
-            </h2>
-            <a href="{{ route('umkms.index') }}" class="text-sm text-gray-500 hover:text-red-500 hover:underline transition-colors">Reset Filter</a>
-        </div>
-    @endif
+    {{-- Results count --}}
+    <div class="flex items-center justify-between border-b border-border-low-contrast pb-stack-md">
+        <p class="text-body-md text-on-surface-variant">Menampilkan <span class="font-semibold text-on-surface">{{ $umkms->total() }}</span> mitra UMKM</p>
+    </div>
 
     @if($umkms->count() > 0)
-        <!-- Premium UMKM Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">
             @foreach($umkms as $umkm)
-                <div class="glass-card bg-white group flex flex-col h-full border border-gray-100 overflow-hidden relative">
-                    <!-- Top accent line -->
-                    <div class="h-1 w-full bg-gradient-to-r from-primary-400 to-primary-600 absolute top-0 left-0"></div>
-                    
-                    <div class="p-8 flex flex-col items-center text-center">
-                        <div class="w-24 h-24 rounded-full bg-gray-50 mb-6 p-1 border-2 border-primary-100 shadow-sm relative group-hover:scale-110 group-hover:border-primary-400 transition-all duration-500 z-10">
-                            @if($umkm->getFotoUrl())
-                                <img src="{{ $umkm->getFotoUrl() }}" alt="{{ $umkm->nama_umkm }}" class="w-full h-full object-cover rounded-full">
-                            @else
-                                <div class="w-full h-full rounded-full bg-primary-50 text-primary-600 flex items-center justify-center text-2xl font-bold">
-                                    {{ substr($umkm->nama_umkm, 0, 1) }}
+                <article class="bg-white rounded-xl border border-border-low-contrast ambient-shadow hover:shadow-[0px_8px_30px_rgba(0,0,0,0.08)] transition-all duration-300 flex flex-col overflow-hidden group">
+                    <div class="aspect-video w-full relative overflow-hidden bg-soft-beige">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ $umkm->getFotoUrl() }}" alt="{{ $umkm->nama_umkm }}">
+                    </div>
+                    <div class="p-stack-md flex flex-col flex-grow gap-stack-sm">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-display text-title-lg text-on-surface line-clamp-1">{{ $umkm->nama_umkm }}</h3>
+                        </div>
+                        @if($umkm->pemilik)
+                            <span class="text-label-sm text-on-surface-variant">Pemilik: {{ $umkm->pemilik }}</span>
+                        @endif
+                        <p class="text-body-md text-on-surface-variant line-clamp-2">{{ $umkm->deskripsi }}</p>
+                        
+                        <div class="flex flex-wrap gap-stack-md mt-auto pt-stack-sm border-t border-soft-beige">
+                            @if($umkm->alamat)
+                                <div class="flex items-center gap-1 text-label-sm text-on-surface-variant">
+                                    <span class="material-symbols-outlined text-[16px]">location_on</span>
+                                    {{ Str::limit($umkm->alamat, 30) }}
                                 </div>
                             @endif
-                            <div class="absolute inset-0 rounded-full shadow-inner pointer-events-none"></div>
+                            <div class="flex items-center gap-1 text-label-sm text-on-surface-variant">
+                                <span class="material-symbols-outlined text-[16px]">inventory_2</span>
+                                {{ $umkm->products()->count() }} Produk
+                            </div>
+                            @if($umkm->category)
+                                <div class="flex items-center gap-1 text-label-sm text-on-surface-variant">
+                                    <span class="material-symbols-outlined text-[16px]">category</span>
+                                    {{ $umkm->category->nama }}
+                                </div>
+                            @endif
                         </div>
                         
-                        <h3 class="text-xl font-bold text-gray-900 group-hover:text-primary-600 transition-colors mb-2">{{ $umkm->nama_umkm }}</h3>
-                        <p class="text-sm font-medium text-primary-600 mb-4 bg-primary-50 px-3 py-1 rounded-full inline-block">{{ $umkm->nama_pemilik }}</p>
-                        
-                        <p class="text-gray-500 text-sm line-clamp-3 mb-6 flex-grow leading-relaxed">
-                            {{ $umkm->deskripsi }}
-                        </p>
-                        
-                        <div class="w-full flex items-center justify-center space-x-2 text-sm text-gray-500 mb-6 pt-6 border-t border-gray-50">
-                            <svg class="h-5 w-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                            <span>{{ $umkm->products()->count() }} Produk Tersedia</span>
-                        </div>
-                        
-                        <a href="{{ route('umkms.show', $umkm->id) }}" class="w-full inline-flex justify-center items-center px-6 py-3 border border-gray-200 shadow-sm text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 hover:text-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
-                            Kunjungi Profil UMKM
-                            <svg class="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        <a href="{{ route('umkms.show', $umkm->slug) }}" class="mt-stack-sm w-full text-label-md text-center bg-soft-beige text-primary hover:bg-primary hover:text-white transition-colors py-3 rounded-lg border border-primary/20 hover:border-transparent active:scale-[0.98] block">
+                            Lihat Profil
                         </a>
                     </div>
-                    
-                    <!-- Decorative background curve -->
-                    <div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-gray-50 to-transparent pointer-events-none opacity-50"></div>
-                </div>
+                </article>
             @endforeach
         </div>
 
-        <div class="mt-16 flex justify-center">
+        <div class="flex justify-center mt-stack-lg">
             {{ $umkms->links() }}
         </div>
     @else
-        <!-- Empty State -->
-        <div class="text-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm">
-            <div class="mx-auto w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-6">
-                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-            </div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">UMKM tidak ditemukan</h3>
-            <p class="text-gray-500 max-w-md mx-auto">
-                Maaf, tidak ada UMKM yang cocok dengan kata kunci pencarian Anda.
-            </p>
-            @if(request('search'))
-                <div class="mt-8">
-                    <a href="{{ route('umkms.index') }}" class="btn-primary">
-                        Tampilkan Semua UMKM
-                    </a>
-                </div>
-            @endif
+        <div class="text-center py-section-gap bg-white rounded-xl border border-border-low-contrast ambient-shadow">
+            <span class="material-symbols-outlined text-[48px] text-surface-dim mb-4">storefront</span>
+            <h3 class="font-display text-title-lg text-on-surface mb-2">Belum Ada UMKM Terdaftar</h3>
+            <p class="text-body-md text-on-surface-variant">Daftar mitra UMKM akan segera hadir.</p>
         </div>
     @endif
-</div>
+</main>
 @endsection

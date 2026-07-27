@@ -23,6 +23,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\UmkmDirectoryController;
 use App\Http\Controllers\PublicGalleryController;
+use App\Http\Controllers\PageController;
 
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -30,6 +31,8 @@ Route::get('/produk', [KatalogController::class, 'index'])->name('products.index
 Route::get('/umkm', [UmkmDirectoryController::class, 'index'])->name('umkms.index');
 Route::get('/umkm/{slug}', [UmkmDirectoryController::class, 'show'])->name('umkms.show');
 Route::get('/galeri', [PublicGalleryController::class, 'index'])->name('gallery.index');
+Route::get('/tentang', [PageController::class, 'about'])->name('about');
+Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');

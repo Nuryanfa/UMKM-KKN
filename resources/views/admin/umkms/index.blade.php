@@ -1,99 +1,128 @@
 @extends('layouts.admin')
-
 @section('title', 'Data UMKM')
 @section('header', 'Profil UMKM Desa')
 
 @section('content')
-
-<div class="mb-6 flex justify-between items-center">
+<div class="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
     <div>
-        <p class="text-sm text-gray-600">Kelola daftar pelaku UMKM beserta informasi tokonya.</p>
+        <h1 class="font-display text-headline-lg font-bold text-gray-900">Data UMKM</h1>
+        <p class="text-body-md text-gray-500 mt-1">Kelola daftar pelaku UMKM beserta informasi tokonya.</p>
     </div>
-    <a href="{{ route('admin.umkms.create') }}" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center">
-        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-        Tambah UMKM
-    </a>
+    <div class="flex items-center gap-4 w-full sm:w-auto">
+        <div class="flex-grow sm:flex-grow-0 bg-white rounded-lg px-4 py-2 border border-border-low-contrast shadow-sm flex items-center">
+            <span class="material-symbols-outlined text-gray-400 mr-2 text-sm">search</span>
+            <input type="text" placeholder="Cari UMKM..." class="border-none outline-none text-sm text-gray-700 bg-transparent w-full sm:w-48">
+        </div>
+        <a href="{{ route('admin.umkms.create') }}" class="bg-primary hover:bg-surface-tint text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm flex items-center whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px] mr-1">add</span> Tambah
+        </a>
+    </div>
 </div>
 
-@if (session('error'))
-    <div class="mb-4 bg-red-50 border-l-4 border-red-400 p-4 rounded-md">
-        <div class="flex">
-            <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-1.414-8.707a1 1 0 101.414 1.414l1.293-1.293 1.293 1.293a1 1 0 101.414-1.414l-1.293-1.293 1.293-1.293a1 1 0 10-1.414-1.414l-1.293 1.293-1.293-1.293a1 1 0 10-1.414 1.414l1.293 1.293-1.293 1.293z" clip-rule="evenodd" /></svg>
-            </div>
-            <div class="ml-3">
-                <p class="text-sm text-red-700">{{ session('error') }}</p>
-            </div>
-        </div>
+@if (session('success'))
+    <div class="mb-6 bg-green-50 border border-green-200 p-4 rounded-xl flex items-start gap-3">
+        <span class="material-symbols-outlined text-green-500">check_circle</span>
+        <p class="text-sm text-green-800 font-medium mt-0.5">{{ session('success') }}</p>
     </div>
 @endif
 
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+@if (session('error'))
+    <div class="mb-6 bg-red-50 border border-red-200 p-4 rounded-xl flex items-start gap-3">
+        <span class="material-symbols-outlined text-red-500">error</span>
+        <p class="text-sm text-red-800 font-medium mt-0.5">{{ session('error') }}</p>
+    </div>
+@endif
+
+<div class="bg-white rounded-xl shadow-sm border border-border-low-contrast overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama UMKM</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pemilik</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-soft-beige">
+                    <th class="py-4 px-6 font-semibold text-sm text-on-surface-variant border-b border-border-low-contrast">Nama UMKM</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-on-surface-variant border-b border-border-low-contrast">Kategori</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-on-surface-variant border-b border-border-low-contrast">Pemilik</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-on-surface-variant border-b border-border-low-contrast">Status</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-on-surface-variant border-b border-border-low-contrast text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+            <tbody>
                 @forelse ($umkms as $umkm)
-                <tr>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0 h-10 w-10">
-                                <img class="h-10 w-10 rounded-full object-cover" src="{{ $umkm->getFotoUrl() }}" alt="">
+                <tr class="hover:bg-gray-50 border-b border-gray-100 last:border-0 transition-colors">
+                    <td class="py-4 px-6">
+                        <div class="flex items-center gap-4">
+                            <div class="flex-shrink-0 h-12 w-12 rounded-lg overflow-hidden border border-gray-200 bg-gray-100">
+                                @if($umkm->foto_umkm)
+                                    <img class="h-full w-full object-cover" src="{{ Storage::url($umkm->foto_umkm) }}" alt="{{ $umkm->nama_umkm }}">
+                                @else
+                                    <div class="w-full h-full flex items-center justify-center text-gray-400 bg-soft-beige">
+                                        <span class="material-symbols-outlined text-[20px] text-primary">storefront</span>
+                                    </div>
+                                @endif
                             </div>
-                            <div class="ml-4">
-                                <div class="text-sm font-medium text-gray-900">{{ $umkm->nama_umkm }}</div>
-                                <div class="text-xs text-gray-500">{{ $umkm->whatsapp }}</div>
+                            <div>
+                                <div class="font-bold text-gray-900">{{ $umkm->nama_umkm }}</div>
+                                <div class="text-xs text-gray-500 mt-1 flex items-center">
+                                    <span class="material-symbols-outlined text-[12px] mr-1">call</span>
+                                    {{ $umkm->whatsapp }}
+                                </div>
                             </div>
                         </div>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                    <td class="py-4 px-6">
+                        <span class="px-2.5 py-0.5 inline-flex text-xs font-semibold rounded-full bg-soft-beige text-primary border border-border-low-contrast">
                             {{ $umkm->category->nama ?? 'Umum' }}
                         </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {{ $umkm->pemilik }}
+                    <td class="py-4 px-6">
+                        <div class="text-sm font-bold text-gray-900">{{ $umkm->pemilik }}</div>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
+                    <td class="py-4 px-6">
                         @if($umkm->status == 'aktif')
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Aktif</span>
+                            <span class="px-2.5 py-0.5 inline-flex text-xs font-semibold rounded-full bg-green-100 text-green-800 w-max border border-green-200">
+                                Aktif
+                            </span>
                         @elseif($umkm->status == 'menunggu')
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Menunggu</span>
+                            <span class="px-2.5 py-0.5 inline-flex text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 w-max border border-yellow-200">
+                                Menunggu
+                            </span>
                         @else
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Nonaktif</span>
+                            <span class="px-2.5 py-0.5 inline-flex text-xs font-semibold rounded-full bg-gray-100 text-gray-800 w-max border border-gray-200">
+                                Nonaktif
+                            </span>
                         @endif
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <a href="{{ route('admin.umkms.edit', $umkm->id) }}" class="text-primary-600 hover:text-primary-900 mr-3">Edit</a>
-                        
-                        <form action="{{ route('admin.umkms.destroy', $umkm->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Menghapus UMKM juga akan memindahkan status datanya ke tempat sampah. Yakin?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
-                        </form>
+                    <td class="py-4 px-6 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{{ route('admin.umkms.edit', $umkm->id) }}" class="p-2 text-primary hover:bg-soft-beige rounded transition-colors" title="Edit">
+                                <span class="material-symbols-outlined text-[20px]">edit</span>
+                            </a>
+                            <form action="{{ route('admin.umkms.destroy', $umkm->id) }}" method="POST" class="inline" onsubmit="return confirm('Menghapus UMKM juga akan memindahkan status datanya ke tempat sampah. Yakin?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="p-2 text-error hover:bg-error-container hover:text-on-error-container rounded transition-colors" title="Hapus">
+                                    <span class="material-symbols-outlined text-[20px]">delete</span>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="px-6 py-10 text-center text-gray-500">
-                        <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                        </svg>
-                        <p>Belum ada data UMKM terdaftar.</p>
+                    <td colspan="5" class="py-12 px-6 text-center text-gray-500">
+                        <span class="material-symbols-outlined text-4xl mb-3 block text-gray-300">group</span>
+                        Belum ada data UMKM terdaftar.
                     </td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+    
+    @if($umkms->hasPages())
+    <div class="px-6 py-4 border-t border-border-low-contrast bg-gray-50">
+        {{ $umkms->links() }}
+    </div>
+    @endif
 </div>
 
 @endsection

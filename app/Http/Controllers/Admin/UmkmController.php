@@ -13,7 +13,7 @@ class UmkmController extends Controller
 {
     public function index()
     {
-        $umkms = Umkm::with('category')->latest()->get();
+        $umkms = Umkm::with('category')->latest()->paginate(10);
         return view('admin.umkms.index', compact('umkms'));
     }
 

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,51 +6,31 @@
 
 @layer base {
   body {
-    @apply antialiased text-dark bg-slate-50;
+    @apply antialiased bg-surface-cream text-on-surface font-sans;
   }
   
-  /* Custom scrollbar for a premium feel */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
   }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    @apply bg-slate-300 rounded-full;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-400;
-  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-surface-dim rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-outline; }
 }
 
 @layer components {
-  .glass-panel {
-    @apply bg-white/70 backdrop-blur-md border border-white/40 shadow-glass;
+  /* Ambient Shadow from Stitch Design System */
+  .ambient-shadow {
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.04);
   }
-  
-  .glass-card {
-    @apply bg-white/80 backdrop-blur-sm border border-white/50 shadow-soft hover:shadow-lg transition-all duration-300 hover:-translate-y-1 rounded-2xl;
+  .ambient-shadow-hover:hover {
+    box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.08);
   }
-  
-  .btn-primary {
-    @apply inline-flex justify-center items-center px-6 py-3 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 shadow-md hover:shadow-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500;
-  }
-  
-  .btn-secondary {
-    @apply inline-flex justify-center items-center px-6 py-3 border-2 border-primary-100 text-sm font-medium rounded-xl text-primary-700 bg-white hover:bg-primary-50 hover:border-primary-200 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500;
-  }
-  
-  /* Background patterns */
-  .pattern-dots {
-    background-image: radial-gradient(currentColor 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-  
-  .pattern-grid {
-    background-size: 40px 40px;
-    background-image: linear-gradient(to right, rgba(0,0,0,.05) 1px, transparent 1px),
-                      linear-gradient(to bottom, rgba(0,0,0,.05) 1px, transparent 1px);
+
+  /* Hero gradient overlay */
+  .hero-gradient {
+    background: linear-gradient(180deg, rgba(255,253,247,0) 0%, rgba(255,253,247,1) 100%);
   }
 }

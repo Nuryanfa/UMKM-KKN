@@ -41,7 +41,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             @php
-                $categories = \App\Models\Category::where('is_active', true)->pluck('name', 'id')->toArray();
+                $categories = \App\Models\Category::where('is_active', true)->pluck('nama', 'id')->toArray();
             @endphp
             
             <x-select 

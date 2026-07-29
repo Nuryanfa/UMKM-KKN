@@ -4,21 +4,24 @@
 
 @section('content')
 <!-- Hero Section -->
-@php
-    $heroSetting = setting('hero_image');
-    $heroImage = $heroSetting && file_exists(storage_path('app/public/' . $heroSetting))
-                 ? asset('storage/' . $heroSetting)
-                 : 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop&q=80';
-@endphp
 <section class="relative h-screen min-h-[600px] flex items-center justify-center pt-20 overflow-hidden">
-    <div class="absolute inset-0 bg-cover bg-center bg-no-repeat w-full h-full" style="background-image: url('{{ $heroImage }}')"></div>
+    <div class="absolute inset-0 bg-cover bg-center bg-no-repeat w-full h-full" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCpq2mRrb-Aq3HxovIRENxj2Rxj9hRefcdETgKzj10YLFx43NrdQQ7-1Us_8ptGjzlaq7sME-oy1F8yKoynriY6YaMDh93iwLJ4qkLAWpWX6AjuYJOptaz30Sw_cUoWqHa38JkXynuupk2zx3EUqMOSXjglvvUNsjo3Ccr0MP7CuVHj92JRkLebWjZmgeoxhUJwM7vPVbou_fYN3TH6hr4Ytl7aSDOxoJA68q28pB0QiarnUVsNUUxy')"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    
     <div class="relative z-10 text-center px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full flex flex-col items-center">
-        <h1 class="text-display-lg font-display-lg text-white max-w-[640px] mb-6 drop-shadow-lg" data-aos="fade-up" data-aos-duration="1000">Membangun Ekonomi dari {{ setting('nama_desa', 'Desa Mandiri') }}</h1>
-        <p class="text-body-lg font-body-lg text-white/90 max-w-[500px] mb-10 drop-shadow-md" data-aos="fade-up" data-aos-delay="200" data-aos-duration="1000">Marketplace UMKM Desa, Memberdayakan Komunitas Lokal dan melestarikan warisan digital untuk kemakmuran bersama.</p>
+        <h1 class="text-display-lg font-display-lg text-white max-w-[640px] mb-6 drop-shadow-lg" data-aos="fade-up" data-aos-duration="1000">
+            Membangun Ekonomi dari Desa Rancamanyar
+        </h1>
+        <p class="text-body-lg font-body-lg text-white/90 max-w-[500px] mb-10 drop-shadow-md" data-aos="fade-up" data-aos-delay="200" data-aos-duration="1000">
+            Marketplace UMKM Desa, Memberdayakan Komunitas Lokal dan melestarikan warisan digital untuk kemakmuran bersama.
+        </p>
         <div class="flex flex-col sm:flex-row gap-4" data-aos="fade-up" data-aos-delay="400" data-aos-duration="1000">
-            <a class="px-8 py-3 bg-primary text-white rounded-full font-label-md text-label-md hover:bg-surface-tint transition-all shadow-lg hover:shadow-xl text-center" href="{{ route('products.index') }}">Belanja Sekarang</a>
-            <a class="px-8 py-3 border-2 border-white text-white rounded-full font-label-md text-label-md hover:bg-white hover:text-primary transition-all text-center backdrop-blur-sm" href="#kategori">Jelajah Kategori</a>
+            <x-button variant="primary" size="md" tag="a" href="{{ route('products.index') }}" class="shadow-lg hover:shadow-xl text-center">
+                Belanja Sekarang
+            </x-button>
+            <x-button variant="ghost" size="md" tag="a" href="#cerita" class="backdrop-blur-sm text-center">
+                Cerita Kami
+            </x-button>
         </div>
     </div>
 </section>
@@ -54,37 +57,61 @@
 <section class="py-section-gap px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto" id="kategori">
     <div class="text-center mb-12" data-aos="fade-up">
         <h2 class="text-headline-lg font-headline-lg text-on-background mb-4">Kategori Pilihan</h2>
-        <p class="text-body-md font-body-md text-secondary max-w-2xl mx-auto">Temukan beragam karya otentik dan hasil bumi berkualitas dari {{ setting('nama_desa', 'Desa Mandiri') }}.</p>
+        <p class="text-body-md font-body-md text-secondary max-w-2xl mx-auto">Temukan beragam karya otentik dan hasil bumi berkualitas dari Desa Rancamanyar.</p>
     </div>
+    
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 p-4">
-        @php
-            $defaultImages = [
-                'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&h=600&fit=crop&q=80',
-                'https://images.unsplash.com/photo-1587393855524-087f83d95bc9?w=800&h=600&fit=crop&q=80',
-                'https://images.unsplash.com/photo-1518544837583-1627c2443a99?w=800&h=600&fit=crop&q=80',
-                'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=600&fit=crop&q=80',
-            ];
-            $catIndex = 0;
-            $delay = 100;
-        @endphp
+        <!-- Kerajinan -->
+        <a class="group block relative h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100" href="{{ route('products.index', ['category' => 'kerajinan']) }}">
+            <img alt="Kerajinan" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA13hiR8siZh5ULx2CS-Zi3wzFETgH5z5aLQDH1bVOg82vvyFx5UxHC93znKQY8g62KT7jVElTx-BNEyciW6h6bS99AVWVAmtYFLZi829JEE5_BWrROXv0in4s4eatnIuV7IWaoG3XXjkLh1lSebmWcYU-quBU1j-wxaWIXDDd4a6CQz216RHcO_fX56S3-qazzZvMWiDS-I5nSYSvf1KdxfGtSFRSuBkDpsuhgRzgQxI2TDNfpvmBC">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
+                <span class="text-label-sm font-label-md text-primary">124 Produk</span>
+            </div>
+            <div class="absolute bottom-6 left-6 right-6">
+                <h3 class="text-title-lg font-title-lg text-white font-bold mb-1">Kerajinan</h3>
+                <p class="text-label-sm font-label-sm text-white/80">Karya Tangan Asli</p>
+            </div>
+        </a>
         
-        @foreach($categories as $category)
-            <a class="group block relative h-[360px] rounded-2xl overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="{{ $delay }}" href="{{ route('products.index', ['category' => $category->slug]) }}">
-                <img alt="{{ $category->nama }}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="{{ $defaultImages[$catIndex % 4] }}">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
-                <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
-                    <span class="text-label-sm font-label-md text-primary">{{ $category->products_count ?? 0 }} Produk</span>
-                </div>
-                <div class="absolute bottom-6 left-6 right-6">
-                    <h3 class="text-title-lg font-title-lg text-white font-bold mb-1">{{ $category->nama }}</h3>
-                    <p class="text-label-sm font-label-sm text-white/80">Karya Lokal</p>
-                </div>
-            </a>
-            @php 
-                $catIndex++; 
-                $delay += 100;
-            @endphp
-        @endforeach
+        <!-- Pangan -->
+        <a class="group block relative h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200" href="{{ route('products.index', ['category' => 'pangan']) }}">
+            <img alt="Pangan" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYAWKXN1XKe0pYMR7wSakARqJ_WwNxzPhMZiikrNHEtp58H1V1J6j4Z3Jr4YLht_dvTMxsL_ZUquKW4nh2Nl4Cl6gEe_YxJQEIajOS1nqyKEJoZXl8eF22cy7OtstaTs4VoeRf1hWRul08skmP0dROnoUqXclTVz8w1UQ7rULa9GdBpAKxr1acL-pLG53VeT7_qR6O1R3H7rAfFLDePCvuehalvmWZcW_YJzeYRNPWYALypg3471dX">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
+                <span class="text-label-sm font-label-md text-primary">86 Produk</span>
+            </div>
+            <div class="absolute bottom-6 left-6 right-6">
+                <h3 class="text-title-lg font-title-lg text-white font-bold mb-1">Pangan</h3>
+                <p class="text-label-sm font-label-sm text-white/80">Cita Rasa Desa</p>
+            </div>
+        </a>
+        
+        <!-- Tekstil -->
+        <a class="group block relative h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="300" href="{{ route('products.index', ['category' => 'tekstil']) }}">
+            <img alt="Tekstil" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSjZkLYXnEpS3AHEmGIczck_5lO8eI44KKK7ZVrTJf2N2AxGDAy_19PQzjGpluDMsvD_QweQLFbX67ulTfPgrt__JqyU13FbuvFyGOPCDEKJaebcf1wBFg_XFU9DTrMxPLJO1XuxmLJvXrsCV4Ae_hFxhymghbm0IHpSV4AFHqbZQqJafjbw5WCDlxZeV1h_Il4hz7FmMbFvtW7H4MrCBxEoX3ZNRNaD8z3rLBzv9hgZOapDqyK3GT">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
+                <span class="text-label-sm font-label-md text-primary">42 Produk</span>
+            </div>
+            <div class="absolute bottom-6 left-6 right-6">
+                <h3 class="text-title-lg font-title-lg text-white font-bold mb-1">Tekstil</h3>
+                <p class="text-label-sm font-label-sm text-white/80">Tenun &amp; Batik</p>
+            </div>
+        </a>
+        
+        <!-- Hasil Bumi -->
+        <a class="group block relative h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="400" href="{{ route('products.index', ['category' => 'hasil-bumi']) }}">
+            <img alt="Hasil Bumi" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKjmf-GpyZdEApvNG8x_FZewHpr3KZT-5TCBc3lk-7t6_4-rYhe2P5VzYR6WXWssF4UtkzsZO6vkwBPrtXPI7bvp2cSZyclGak5ncTz7hIqsKIu9QQTuszORMbbOdRiudWhbYrfS5KBpEFWh3jI6PKL7W-4rANGfkGIgDTwKQ9Ov4GE3EXzrA6M6765dy_v170wxxK8GR8mFCm6raTvOAfoi-7_6Edb5INW8DcOOiB_21UTViYjAiz">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
+                <span class="text-label-sm font-label-md text-primary">215 Produk</span>
+            </div>
+            <div class="absolute bottom-6 left-6 right-6">
+                <h3 class="text-title-lg font-title-lg text-white font-bold mb-1">Hasil Bumi</h3>
+                <p class="text-label-sm font-label-sm text-white/80">Segar dari Kebun</p>
+            </div>
+        </a>
     </div>
 </section>
 
@@ -92,69 +119,68 @@
 <section class="bg-primary py-20 relative overflow-hidden">
     <!-- Subtle Pattern overlay -->
     <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 24px 24px;"></div>
+    
     <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop relative z-10">
         <div class="text-center mb-12" data-aos="fade-up">
             <h2 class="text-headline-lg font-headline-lg text-white mb-4">Dampak Kami</h2>
             <p class="text-body-md font-body-md text-white/80 max-w-2xl mx-auto">Bersama membangun ekosistem digital untuk kesejahteraan warga desa.</p>
         </div>
+        
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-white/20">
             <div class="py-6 md:py-0 flex flex-col items-center justify-center" data-aos="fade-up" data-aos-delay="100">
                 <div class="text-display-lg font-display-lg text-tertiary-fixed mb-2 flex items-baseline justify-center">
-                    <span class="count-up" data-target="120">120</span><span class="text-headline-lg">+</span>
+                    <span class="count-up" data-target="58">0</span><span class="text-headline-lg">+</span>
                 </div>
                 <p class="text-title-lg font-title-lg text-white">Pengrajin</p>
             </div>
             <div class="py-6 md:py-0 flex flex-col items-center justify-center" data-aos="fade-up" data-aos-delay="200">
                 <div class="text-display-lg font-display-lg text-tertiary-fixed mb-2 flex items-baseline justify-center">
-                    <span class="count-up" data-target="500">500</span><span class="text-headline-lg">+</span>
+                    <span class="count-up" data-target="180">0</span><span class="text-headline-lg">+</span>
                 </div>
                 <p class="text-title-lg font-title-lg text-white">Produk Lokal</p>
             </div>
             <div class="py-6 md:py-0 flex flex-col items-center justify-center" data-aos="fade-up" data-aos-delay="300">
                 <div class="text-display-lg font-display-lg text-tertiary-fixed mb-2 flex items-baseline justify-center">
-                    <span class="count-up" data-target="1">1</span>
+                    <span class="count-up" data-target="5">0</span>
                 </div>
                 <p class="text-title-lg font-title-lg text-white">Desa Terhubung</p>
             </div>
         </div>
     </div>
 </section>
-
-<!-- Produk Pilihan Teratas -->
-@if(isset($featuredProducts) && $featuredProducts->count() > 0)
-<section class="bg-surface py-section-gap px-margin-mobile md:px-margin-desktop">
-    <div class="max-w-container-max mx-auto">
-        <div class="flex justify-between items-end mb-10" data-aos="fade-up">
-            <div>
-                <h2 class="text-headline-lg font-headline-lg text-on-background mb-2">Produk Unggulan</h2>
-                <p class="text-body-md font-body-md text-secondary">Pilihan terbaik minggu ini dari UMKM lokal.</p>
-            </div>
-            <a href="{{ route('products.index') }}" class="text-primary font-label-md text-label-md hover:underline flex items-center">Lihat Semua <span class="material-symbols-outlined ml-1 text-[20px]">arrow_forward</span></a>
-        </div>
-        
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            @php $delay = 100; @endphp
-            @foreach($featuredProducts as $product)
-            <a href="{{ route('products.show', $product->slug) }}" class="bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-soft-hover transition-all hover:-translate-y-1 group flex flex-col h-full border border-border-low-contrast" data-aos="fade-up" data-aos-delay="{{ $delay }}">
-                <div class="relative h-60 bg-soft-beige overflow-hidden">
-                    <img src="{{ $product->getFotoUrl() }}" alt="{{ $product->nama_produk }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                </div>
-                <div class="p-5 flex-grow flex flex-col">
-                    <div class="text-label-sm font-label-sm text-primary mb-2">{{ $product->category->nama ?? 'Umum' }}</div>
-                    <h3 class="font-title-lg text-title-lg text-on-background mb-1 line-clamp-2">{{ $product->nama_produk }}</h3>
-                    <p class="text-label-sm text-secondary mb-4">{{ $product->umkm->nama_umkm ?? '-' }}</p>
-                    <div class="mt-auto flex justify-between items-center">
-                        <span class="font-bold text-title-lg text-primary">Rp {{ number_format($product->harga, 0, ',', '.') }}</span>
-                        <div class="w-10 h-10 rounded-full bg-soft-beige flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                            <span class="material-symbols-outlined text-[20px]">shopping_cart</span>
-                        </div>
-                    </div>
-                </div>
-            </a>
-            @php $delay += 100; @endphp
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
 @endsection
+
+@push('scripts')
+<script>
+    // Count Up Animation Vanilla JS
+    const animateCountUp = (el) => {
+        const target = parseInt(el.getAttribute('data-target'));
+        const duration = 2000; // 2 seconds
+        const stepTime = Math.abs(Math.floor(duration / target));
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += Math.ceil(target / 100);
+            if (current >= target) {
+                el.innerText = target;
+                clearInterval(timer);
+            } else {
+                el.innerText = current;
+            }
+        }, stepTime > 10 ? stepTime : 10);
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                if (!entry.target.classList.contains('counted')) {
+                    animateCountUp(entry.target);
+                    entry.target.classList.add('counted');
+                }
+            }
+        });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.count-up').forEach(el => observer.observe(el));
+</script>
+@endpush

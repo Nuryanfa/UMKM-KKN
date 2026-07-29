@@ -65,7 +65,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             @php
                 // Usually these come from controller compact(), but we fetch directly for simplicity in the view right now.
-                $categories = \App\Models\Category::where('is_active', true)->pluck('name', 'id')->toArray();
+                $categories = \App\Models\Category::where('is_active', true)->pluck('nama', 'id')->toArray();
                 $umkms = \App\Models\Umkm::where('status', 'aktif')->pluck('nama_umkm', 'id')->toArray();
             @endphp
             

@@ -1,99 +1,104 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="mb-stack-lg">
-    <h1 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface mb-unit">Checkout</h1>
-    <p class="text-body-md text-on-surface-variant">Selesaikan pesanan Anda. Kami akan menghubungi Anda via WhatsApp untuk konfirmasi.</p>
-</div>
+@section('title', 'Checkout - ' . setting('nama_desa', 'Desa Mandiri'))
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-    <!-- Form: Informasi Pemesanan -->
-    <div class="lg:col-span-7 space-y-stack-md">
-        <div class="bg-white rounded-xl border border-border-low-contrast shadow-[0px_4px_20px_rgba(0,0,0,0.04)] p-stack-lg">
-            <h2 class="font-display text-title-lg text-on-surface mb-stack-md flex items-center gap-2 border-b border-border-low-contrast pb-stack-sm">
-                <span class="material-symbols-outlined text-primary">person</span>
-                Informasi Pemesanan
-            </h2>
-            <form id="checkout-form" action="{{ route('checkout.process') }}" method="POST" class="space-y-stack-md">
-                @csrf
-                <div class="space-y-unit">
-                    <label class="font-bold text-label-md text-on-surface" for="name">Nama Lengkap</label>
-                    <input class="w-full bg-soft-beige border-none rounded-lg py-3 px-4 focus:ring-2 focus:ring-primary text-body-md text-on-surface placeholder:text-on-surface-variant/50" id="name" name="name" placeholder="Masukkan nama lengkap Anda" type="text" required value="{{ old('name') }}" />
-                    @error('name') <span class="text-error text-label-sm">{{ $message }}</span> @enderror
-                </div>
-                <div class="space-y-unit">
-                    <label class="font-bold text-label-md text-on-surface" for="whatsapp">Nomor WhatsApp</label>
-                    <div class="flex">
-                        <span class="inline-flex items-center px-4 rounded-l-lg border-r-0 border-none bg-surface-container-high text-on-surface-variant font-bold text-label-md">
-                            +62
-                        </span>
-                        <input class="w-full bg-soft-beige border-none rounded-r-lg py-3 px-4 focus:ring-2 focus:ring-primary text-body-md text-on-surface placeholder:text-on-surface-variant/50" id="whatsapp" name="whatsapp" placeholder="81234567890" type="tel" required value="{{ old('whatsapp') }}" />
-                    </div>
-                    <p class="text-label-sm text-on-surface-variant mt-1">Pastikan nomor aktif untuk konfirmasi pesanan.</p>
-                    @error('whatsapp') <span class="text-error text-label-sm">{{ $message }}</span> @enderror
-                </div>
-                <div class="space-y-unit">
-                    <label class="font-bold text-label-md text-on-surface" for="address">Alamat Pengiriman</label>
-                    <textarea class="w-full bg-soft-beige border-none rounded-lg py-3 px-4 focus:ring-2 focus:ring-primary text-body-md text-on-surface placeholder:text-on-surface-variant/50 resize-none" id="address" name="address" placeholder="Masukkan alamat lengkap pengiriman..." rows="4" required></textarea>
-                    @error('address') <span class="text-error text-label-sm">{{ $message }}</span> @enderror
-                </div>
-            </form>
-        </div>
+@section('content')
+<div class="max-w-3xl mx-auto w-full px-margin-mobile md:px-margin-desktop pt-8 pb-section-gap flex flex-col gap-stack-lg">
+    <div class="text-center space-y-stack-sm">
+        <h1 class="font-headline-lg text-headline-lg text-on-background">Checkout Pesanan</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant">Lengkapi data di bawah ini untuk melanjutkan pesanan Anda.</p>
     </div>
 
-    <!-- Summary: Ringkasan Pesanan -->
-    <div class="lg:col-span-5">
-        <div class="bg-white rounded-xl border border-border-low-contrast shadow-[0px_4px_20px_rgba(0,0,0,0.04)] p-stack-lg sticky top-32">
-            <h2 class="font-display text-title-lg text-on-surface mb-stack-md flex items-center gap-2 border-b border-border-low-contrast pb-stack-sm">
-                <span class="material-symbols-outlined text-primary">shopping_bag</span>
-                Ringkasan Pesanan
-            </h2>
+    @php
+        // Dummy cart data for frontend integration
+        $cartItems = [
+            [
+                'id' => 1,
+                'name' => 'Biji Vanili Organik Super',
+                'price' => 150000,
+                'qty' => 1,
+                'img' => 'https://lh3.googleusercontent.com/aida/AP1WRLui99q2BC1UgouNVha59g314OITWoGxcsjevL8cVr_pRSRlxushGNVeqLOsADFma5CZf91QtWN94E9i8UH4jVFuEaP4lPPwfDaHCVsaWGH_4Ov0LBbS316vB_AkuwqriT4ews1F6ONvrLIXnll72SVTgOBg3My0gHceKIx0bXvhykuCBiTGvuuMbSOBpca58FQI0Zb3AESZX2eY2Sdon4tI8SEenwJ30SGyZkyKmrjajX5-IskGDl97InY'
+            ],
+            [
+                'id' => 2,
+                'name' => 'Keranjang Anyaman Bambu',
+                'price' => 85000,
+                'qty' => 2,
+                'img' => 'https://lh3.googleusercontent.com/aida/AP1WRLtTXCgzZjZgdlYY4NtUPgx2qgfWVI8y_GvxwXLq2fKruJllEIlmcDYMJkrcM3y77_hkcntqLGzhT846ikRFHHDkGBJukk6VLVYIfLQFuLHwbn9ms0pkiEDb3K3wAk9juWIqeZjjTYJ8A_HyN_y_D8B_BgEOCoXQu42yTcTET9wmjKMX9siI9z6v8u-IOe1Xy6p6S4SQuAi24oi-_uBsyGUnVfwLiKCqJhlxy4aczPpK4oY57FXazQKuig'
+            ]
+        ];
+        $subtotal = 320000;
+    @endphp
+
+    <form action="{{ route('cart.process') }}" method="POST" class="flex flex-col gap-stack-lg" id="checkout-form">
+        @csrf
+        
+        <!-- Data Pembeli Section -->
+        <section class="bg-white rounded-xl border border-border-low-contrast shadow-soft p-6 md:p-8 space-y-stack-md">
+            <h2 class="font-title-lg text-title-lg text-on-background pb-4 border-b border-border-low-contrast">Data Pembeli</h2>
             
-            <!-- Product List -->
-            <div class="space-y-stack-md mb-stack-lg">
-                @foreach($cart->items as $item)
-                    <div class="flex items-start gap-4">
-                        <div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 border border-border-low-contrast">
-                            <img alt="{{ $item->product->nama_produk }}" class="w-full h-full object-cover" src="{{ $item->product->getFotoUrl() }}" />
-                        </div>
-                        <div class="flex-grow">
-                            <h3 class="font-bold text-label-md text-on-surface line-clamp-2">{{ $item->product->nama_produk }}</h3>
-                            <p class="text-body-md text-on-surface-variant mt-1">{{ $item->product->getHargaFormatted() }}</p>
-                            <div class="flex items-center justify-between mt-2">
-                                <span class="text-label-sm text-on-surface-variant bg-surface-container px-2 py-1 rounded">Qty: {{ $item->quantity }}</span>
-                                <span class="font-bold text-label-md text-on-surface">{{ $item->getSubtotalFormatted() }}</span>
-                            </div>
-                        </div>
+            <div class="space-y-4">
+                <div class="space-y-2">
+                    <label class="block font-label-md text-label-md text-on-surface" for="name">Nama Lengkap <span class="text-error">*</span></label>
+                    <input class="w-full bg-soft-beige border-none rounded-lg px-4 py-3 font-body-md text-body-md text-on-background focus:ring-2 focus:ring-primary" id="name" name="name" placeholder="Masukkan nama lengkap" type="text" required>
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="block font-label-md text-label-md text-on-surface" for="phone">Nomor WhatsApp <span class="text-error">*</span></label>
+                    <div class="flex rounded-lg overflow-hidden bg-soft-beige focus-within:ring-2 focus-within:ring-primary">
+                        <span class="flex items-center justify-center px-4 bg-surface-container-high border-r border-border-low-contrast text-on-surface-variant font-body-md text-body-md">+62</span>
+                        <input class="w-full bg-transparent border-none px-4 py-3 font-body-md text-body-md text-on-background focus:ring-0" id="phone" name="phone" placeholder="81234567890" type="tel" required>
                     </div>
+                    <p class="font-label-sm text-label-sm text-error mt-1 hidden" id="phone-error">Nomor WhatsApp wajib diisi.</p>
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="block font-label-md text-label-md text-on-surface" for="address">Alamat Pengiriman <span class="text-error">*</span></label>
+                    <textarea class="w-full bg-soft-beige border-none rounded-lg px-4 py-3 font-body-md text-body-md text-on-background focus:ring-2 focus:ring-primary" id="address" name="address" placeholder="Detail alamat pengiriman (Jalan, RT/RW, Kecamatan, Kota)" rows="3" required></textarea>
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="block font-label-md text-label-md text-on-surface" for="notes">Catatan Tambahan <span class="text-outline">(Opsional)</span></label>
+                    <textarea class="w-full bg-soft-beige border-none rounded-lg px-4 py-3 font-body-md text-body-md text-on-background focus:ring-2 focus:ring-primary" id="notes" name="notes" placeholder="Contoh: titip di warung depan gang" rows="2"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ringkasan Pesanan Section -->
+        <section class="bg-white rounded-xl border border-border-low-contrast shadow-soft p-6 md:p-8 space-y-stack-md">
+            <h2 class="font-title-lg text-title-lg text-on-background pb-4 border-b border-border-low-contrast">Ringkasan Pesanan</h2>
+            
+            <div class="space-y-4">
+                @foreach($cartItems as $item)
+                <div class="flex items-start gap-4 pb-4 border-b border-border-low-contrast">
+                    <img class="w-20 h-20 object-cover rounded-lg bg-soft-beige" src="{{ $item['img'] }}">
+                    <div class="flex-grow">
+                        <h3 class="font-label-md text-label-md text-on-background">{{ $item['name'] }}</h3>
+                        <p class="font-body-md text-body-md text-on-surface-variant">Qty: {{ $item['qty'] }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-label-md text-label-md text-on-background">Rp {{ number_format($item['price'] * $item['qty'], 0, ',', '.') }}</p>
+                    </div>
+                </div>
                 @endforeach
             </div>
             
-            <!-- Totals -->
-            <div class="border-t border-border-low-contrast pt-stack-md space-y-2 mb-stack-lg">
-                <div class="flex justify-between text-body-md text-on-surface-variant">
-                    <span>Subtotal</span>
-                    <span>{{ $cart->getSubtotalFormatted() }}</span>
-                </div>
-                <div class="flex justify-between text-body-md text-on-surface-variant">
-                    <span>Estimasi Ongkir</span>
-                    <span>Akan dihitung via admin</span>
-                </div>
-                <div class="flex justify-between font-display text-title-lg text-on-surface pt-unit mt-2">
-                    <span>Total</span>
-                    <span class="text-primary">{{ $cart->getSubtotalFormatted() }}</span>
-                </div>
+            <div class="flex justify-between items-center pt-4">
+                <p class="font-title-lg text-title-lg text-on-background">Total</p>
+                <p class="font-headline-md text-headline-md text-primary">Rp {{ number_format($subtotal, 0, ',', '.') }}</p>
             </div>
-            
-            <!-- CTA -->
-            <button type="submit" form="checkout-form" class="w-full bg-primary hover:bg-surface-tint text-white font-bold text-label-md py-4 px-6 rounded-lg flex items-center justify-center gap-2 transition-all active:scale-98 shadow-md hover:shadow-[0px_8px_30px_rgba(0,0,0,0.08)]">
-                <span class="material-symbols-outlined">chat</span>
-                Konfirmasi Pesanan via WhatsApp
+        </section>
+
+        <!-- Final CTA -->
+        <section class="space-y-4 pt-4">
+            <button type="submit" class="w-full bg-primary text-white rounded-full py-4 px-8 flex items-center justify-center gap-3 hover:bg-primary-container transition-colors duration-200 shadow-md transform hover:scale-[0.99]">
+                <span class="material-symbols-outlined text-2xl">chat</span>
+                <span class="font-label-md text-label-md text-lg">Lanjutkan ke WhatsApp Admin Desa</span>
             </button>
-            <p class="text-label-sm text-center text-on-surface-variant mt-stack-sm flex items-center justify-center gap-1">
-                <span class="material-symbols-outlined text-[16px]">info</span>
-                Anda akan dialihkan ke WhatsApp untuk menyelesaikan pesanan ini dengan admin.
+            <p class="text-center font-label-sm text-label-sm text-on-surface-variant max-w-lg mx-auto">
+                Pesanan kamu akan diteruskan ke WhatsApp Admin Desa untuk dikoordinasikan ke UMKM terkait dan konfirmasi pembayaran.
             </p>
-        </div>
-    </div>
+        </section>
+    </form>
 </div>
 @endsection

@@ -184,6 +184,11 @@
         </nav>
         
         <div class="mt-auto pt-6 border-t border-border-low-contrast">
+            <!-- Kembali ke Website -->
+            <a class="flex items-center px-4 py-2 mb-4 text-primary hover:bg-soft-beige transition-colors rounded-lg border border-primary/20 hover:border-primary/50" href="{{ route('home') }}" target="_blank">
+                <span class="material-symbols-outlined mr-3 text-lg">public</span>
+                <span class="font-label-md text-label-md">Kunjungi Website</span>
+            </a>
             <div class="flex items-center px-4 mb-4">
                 <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center mr-3 overflow-hidden text-primary">
                     <span class="material-symbols-outlined font-bold">person</span>

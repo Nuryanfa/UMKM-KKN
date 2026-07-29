@@ -16,7 +16,7 @@ class DashboardController extends Controller
             'total_umkm'     => Umkm::count(),
             'umkm_aktif'     => Umkm::where('status', 'aktif')->count(),
             'total_produk'   => Product::count(),
-            'produk_aktif'   => Product::where('status', 'aktif')->count(),
+            'produk_aktif'   => Product::where('is_active', true)->count(),
             'total_kategori' => Category::count(),
             'pesanan_baru'   => \App\Models\Order::whereDate('created_at', \Carbon\Carbon::today())->count(),
             'pesanan_bulan'  => \App\Models\Order::whereMonth('created_at', \Carbon\Carbon::now()->month)->count(),

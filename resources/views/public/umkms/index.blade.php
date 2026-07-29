@@ -4,7 +4,7 @@
 
 @section('content')
 
-<main class="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-stack-lg md:py-section-gap flex flex-col gap-stack-lg">
+<div class="w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-8 pb-stack-lg md:pb-section-gap flex flex-col gap-stack-lg">
     
     {{-- Breadcrumbs --}}
     <nav class="flex items-center gap-2 text-label-sm text-on-surface-variant mb-4">
@@ -97,5 +97,5 @@
             <p class="text-body-md text-on-surface-variant">Daftar mitra UMKM akan segera hadir.</p>
         </div>
     @endif
-</main>
+</div>
 @endsection

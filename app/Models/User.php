@@ -13,8 +13,8 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'phone',
         'password',
-        'role',
         'is_active',
     ];
 
@@ -47,4 +47,5 @@ class User extends Authenticatable
     {
         return $this->is_active;
     }
+
 }

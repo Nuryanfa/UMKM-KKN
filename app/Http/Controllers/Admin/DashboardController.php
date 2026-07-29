@@ -14,12 +14,16 @@ class DashboardController extends Controller
     {
         $stats = [
             'total_umkm'     => Umkm::count(),
-            'umkm_aktif'     => Umkm::aktif()->count(),
+            'umkm_aktif'     => Umkm::where('status', 'aktif')->count(),
             'total_produk'   => Product::count(),
-            'produk_aktif'   => Product::active()->count(),
+            'produk_aktif'   => Product::where('status', 'aktif')->count(),
             'total_kategori' => Category::count(),
+            'pesanan_baru'   => \App\Models\Order::whereDate('created_at', \Carbon\Carbon::today())->count(),
+            'pesanan_bulan'  => \App\Models\Order::whereMonth('created_at', \Carbon\Carbon::now()->month)->count(),
         ];
 
-        return view('admin.dashboard', compact('stats'));
+        $recentOrders = \App\Models\Order::orderBy('created_at', 'desc')->take(5)->get();
+
+        return view('admin.dashboard', compact('stats', 'recentOrders'));
     }
 }

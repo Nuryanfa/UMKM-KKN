@@ -14,7 +14,7 @@
     </nav>
 
     {{-- Page Header --}}
-    <div class="mb-stack-lg">
+    <div class="mb-stack-lg reveal">
         <h1 class="font-display text-display-lg text-on-surface mb-stack-sm">Direktori UMKM Desa</h1>
         <p class="text-body-lg text-on-surface-variant max-w-2xl">Kenali para pengrajin dan pengusaha lokal yang menjadi tulang punggung ekonomi desa kami.</p>
     </div>

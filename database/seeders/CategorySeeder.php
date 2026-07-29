@@ -11,11 +11,11 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['nama' => 'Makanan & Minuman', 'icon' => '🍔'],
-            ['nama' => 'Kerajinan Tangan', 'icon' => '🧵'],
-            ['nama' => 'Pakaian & Fashion', 'icon' => '👕'],
-            ['nama' => 'Jasa & Layanan', 'icon' => '🔧'],
-            ['nama' => 'Hasil Pertanian', 'icon' => '🌾'],
+            ['nama' => 'Makanan & Minuman', 'icon' => 'restaurant'],
+            ['nama' => 'Kerajinan Tangan', 'icon' => 'format_paint'],
+            ['nama' => 'Pakaian & Fashion', 'icon' => 'apparel'],
+            ['nama' => 'Jasa & Layanan', 'icon' => 'handyman'],
+            ['nama' => 'Hasil Pertanian', 'icon' => 'agriculture'],
         ];
 
         foreach ($categories as $index => $cat) {

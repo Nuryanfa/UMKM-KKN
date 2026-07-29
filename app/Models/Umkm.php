@@ -15,6 +15,7 @@ class Umkm extends Model
     protected $table = 'umkms';
 
     protected $fillable = [
+        'user_id',
         'category_id',
         'nama_umkm',
         'slug',
@@ -77,6 +78,12 @@ class Umkm extends Model
         if ($this->foto_umkm && file_exists(storage_path("app/public/{$this->foto_umkm}"))) {
             return asset("storage/{$this->foto_umkm}");
         }
-        return asset('images/placeholder-umkm.png');
+        // Real UMKM/market photos from Unsplash
+        $umkmImages = [
+            'https://images.unsplash.com/photo-1604999333679-b86d54738315?w=800&h=500&fit=crop&q=80', // People
+            'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&h=500&fit=crop&q=80', // Market stall
+            'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop&q=80', // Vendor
+        ];
+        return $umkmImages[$this->id % count($umkmImages)];
     }
 }

@@ -1,73 +1,79 @@
 @extends('layouts.admin')
-@section('title', 'Manajemen Kategori')
+
+@section('title', 'Kelola Kategori - Admin Panel')
+@section('page_title', 'Kelola Kategori')
+@section('header_title', 'Daftar Kategori')
 
 @section('content')
-<div class="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-    <div>
-        <h1 class="font-display text-headline-lg font-bold text-gray-900">Manajemen Kategori</h1>
-        <p class="text-body-md text-gray-500 mt-1">Kelola kategori produk untuk memudahkan pembeli menemukan hasil karya desa.</p>
-    </div>
-    <div class="flex items-center gap-4 w-full sm:w-auto">
-        <div class="flex-grow sm:flex-grow-0 bg-white rounded-lg px-4 py-2 border border-border-low-contrast shadow-sm flex items-center">
-            <span class="material-symbols-outlined text-gray-400 mr-2 text-sm">search</span>
-            <input type="text" placeholder="Cari kategori..." class="border-none outline-none text-sm text-gray-700 bg-transparent w-full sm:w-48">
-        </div>
-        <a href="{{ route('admin.categories.create') }}" class="bg-primary hover:bg-surface-tint text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm flex items-center whitespace-nowrap">
-            <span class="material-symbols-outlined text-[18px] mr-1">add</span> Tambah
+<!-- Header Actions -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-stack-lg gap-4">
+    <h3 class="font-headline-md text-headline-md text-on-background">Daftar Kategori</h3>
+    <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+        <a href="{{ route('admin.categories.create') }}" class="inline-flex items-center justify-center px-6 py-2.5 bg-primary text-white hover:bg-primary-container rounded-lg font-label-md text-label-md transition-all shadow-sm">
+            <span class="material-symbols-outlined mr-2">add</span>
+            Tambah Kategori
         </a>
     </div>
 </div>
 
-<div class="bg-white rounded-xl shadow-sm border border-border-low-contrast overflow-hidden">
+<!-- Table Card -->
+<div class="bg-white rounded-xl shadow-ambient border border-border-low-contrast overflow-hidden flex flex-col">
+    <!-- Table Toolbar -->
+    <div class="p-6 border-b border-border-low-contrast flex justify-between items-center bg-white">
+        <div class="relative w-full max-w-md">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="material-symbols-outlined text-primary text-[20px]">search</span>
+            </div>
+            <input class="block w-full pl-10 pr-3 py-2.5 border border-border-low-contrast rounded-full bg-soft-beige font-body-md text-body-md text-on-background placeholder-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Cari nama kategori..." type="text">
+        </div>
+    </div>
+    
+    <!-- Table Content -->
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead>
-                <tr class="bg-soft-beige">
-                    <th class="py-4 px-6 font-semibold text-sm text-on-surface-variant border-b border-border-low-contrast">Nama Kategori</th>
-                    <th class="py-4 px-6 font-semibold text-sm text-on-surface-variant border-b border-border-low-contrast">Deskripsi Singkat</th>
-                    <th class="py-4 px-6 font-semibold text-sm text-on-surface-variant border-b border-border-low-contrast">Jumlah Produk</th>
-                    <th class="py-4 px-6 font-semibold text-sm text-on-surface-variant border-b border-border-low-contrast">Status</th>
-                    <th class="py-4 px-6 font-semibold text-sm text-on-surface-variant border-b border-border-low-contrast text-right">Aksi</th>
+                <tr class="bg-soft-beige border-b border-border-low-contrast">
+                    <th class="py-4 px-6 font-label-md text-label-md text-on-secondary-container uppercase tracking-wider">Kategori</th>
+                    <th class="py-4 px-6 font-label-md text-label-md text-on-secondary-container uppercase tracking-wider">Ikon</th>
+                    <th class="py-4 px-6 font-label-md text-label-md text-on-secondary-container uppercase tracking-wider">Urutan</th>
+                    <th class="py-4 px-6 font-label-md text-label-md text-on-secondary-container uppercase tracking-wider">Status</th>
+                    <th class="py-4 px-6 font-label-md text-label-md text-on-secondary-container uppercase tracking-wider text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-border-low-contrast font-body-md text-body-md text-on-background">
                 @forelse($categories as $category)
-                <tr class="hover:bg-gray-50 border-b border-gray-100 last:border-0 transition-colors">
+                <tr class="hover:bg-surface-container-lowest transition-colors group">
+                    <td class="py-4 px-6 font-medium text-on-background">{{ $category->name }}</td>
                     <td class="py-4 px-6">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-soft-beige text-primary flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[20px]">{{ $category->icon ?: 'category' }}</span>
-                            </div>
-                            <span class="font-medium text-gray-900">{{ $category->nama }}</span>
-                        </div>
+                        @if($category->icon)
+                            <span class="material-symbols-outlined text-primary">{{ $category->icon }}</span>
+                        @else
+                            <span class="text-on-surface-variant">-</span>
+                        @endif
                     </td>
-                    <td class="py-4 px-6 text-sm text-gray-600 max-w-xs truncate" title="{{ $category->deskripsi }}">
-                        {{ $category->deskripsi ?: '-' }}
-                    </td>
-                    <td class="py-4 px-6 text-sm text-gray-900 font-medium">
-                        {{ $category->products_count ?? $category->products()->count() }} Produk
-                    </td>
+                    <td class="py-4 px-6 text-on-surface-variant">{{ $category->urutan }}</td>
                     <td class="py-4 px-6">
                         @if($category->is_active)
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E8F5E9] text-[#1B5E20] border border-[#C8E6C9]">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#1B5E20] mr-1.5"></span>
                                 Aktif
                             </span>
                         @else
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-800">
-                                Nonaktif
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-variant text-on-surface-variant border border-border-low-contrast">
+                                Tidak Aktif
                             </span>
                         @endif
                     </td>
                     <td class="py-4 px-6 text-right">
-                        <div class="flex items-center justify-end gap-2">
-                            <a href="{{ route('admin.categories.edit', $category->id) }}" class="p-2 text-primary hover:bg-soft-beige rounded transition-colors" title="Edit">
-                                <span class="material-symbols-outlined text-[20px]">edit</span>
+                        <div class="flex justify-end gap-2">
+                            <a href="{{ route('admin.categories.edit', $category->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white border border-border-low-contrast text-secondary hover:text-primary hover:border-primary transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">edit</span>
                             </a>
-                            <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori ini?');">
+                            <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori ini?');" class="inline-block">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="p-2 text-error hover:bg-error-container hover:text-on-error-container rounded transition-colors" title="Hapus">
-                                    <span class="material-symbols-outlined text-[20px]">delete</span>
+                                <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white border border-border-low-contrast text-error hover:bg-error/5 transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
                                 </button>
                             </form>
                         </div>
@@ -75,20 +81,15 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="py-12 px-6 text-center text-gray-500">
-                        <span class="material-symbols-outlined text-4xl mb-3 block text-gray-300">inbox</span>
-                        Belum ada data kategori.
-                    </td>
+                    <td colspan="5" class="py-8 px-6 text-center text-on-surface-variant">Belum ada data kategori.</td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
     
-    @if($categories->hasPages())
-    <div class="px-6 py-4 border-t border-border-low-contrast bg-gray-50">
+    <div class="px-6 py-4 border-t border-border-low-contrast bg-white">
         {{ $categories->links() }}
     </div>
-    @endif
 </div>
 @endsection

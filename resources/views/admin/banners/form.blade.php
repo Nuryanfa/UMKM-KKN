@@ -1,92 +1,73 @@
 @extends('layouts.admin')
 
-@php $isEdit = isset($banner); @endphp
-
-@section('title', $isEdit ? 'Edit Banner' : 'Tambah Banner')
-@section('header', $isEdit ? 'Edit Banner' : 'Tambah Banner')
+@section('title', (isset($banner) ? 'Edit' : 'Tambah') . ' Banner - Panel Admin')
+@section('page_title', (isset($banner) ? 'Edit' : 'Tambah') . ' Banner')
+@section('header_title', (isset($banner) ? 'Edit' : 'Tambah') . ' Banner')
 
 @section('content')
-<div class="mb-8 flex items-center">
-    <a href="{{ route('admin.banners.index') }}" class="w-10 h-10 rounded-full bg-white border border-border-low-contrast flex items-center justify-center text-gray-500 hover:text-primary hover:bg-soft-beige transition-colors mr-4 shadow-sm">
+<div class="mb-stack-lg">
+    <a href="{{ route('admin.banners.index') }}" class="inline-flex items-center gap-2 text-secondary hover:text-primary transition-colors font-label-md">
         <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        Kembali ke Daftar Banner
     </a>
-    <div>
-        <h1 class="font-display text-headline-lg font-bold text-gray-900">{{ $isEdit ? 'Edit Banner' : 'Tambah Banner' }}</h1>
-        <p class="text-body-md text-gray-500 mt-1">Lengkapi informasi untuk banner slide utama website.</p>
-    </div>
 </div>
 
-<div class="bg-white rounded-xl shadow-sm border border-border-low-contrast overflow-hidden max-w-3xl">
-    <form action="{{ $isEdit ? route('admin.banners.update', $banner->id) : route('admin.banners.store') }}" method="POST" enctype="multipart/form-data" class="p-8 space-y-8">
+<x-card class="max-w-2xl">
+    <form action="{{ isset($banner) ? route('admin.banners.update', $banner) : route('admin.banners.store') }}" method="POST" enctype="multipart/form-data" class="p-6 md:p-8 flex flex-col gap-6">
         @csrf
-        @if($isEdit) @method('PUT') @endif
+        @if(isset($banner))
+            @method('PUT')
+        @endif
 
-        <div class="space-y-6">
-            <div>
-                <label class="block text-sm font-bold text-gray-900 mb-2">Judul Banner <span class="text-error">*</span></label>
-                <input type="text" name="judul" value="{{ old('judul', $banner->judul ?? '') }}" required 
-                    class="w-full px-4 py-3 rounded-lg border border-border-low-contrast focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors bg-surface-dim">
-            </div>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Informasi Banner</h3>
 
-            <div>
-                <label class="block text-sm font-bold text-gray-900 mb-2">Deskripsi Singkat</label>
-                <textarea name="deskripsi" rows="2" 
-                    class="w-full px-4 py-3 rounded-lg border border-border-low-contrast focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors bg-surface-dim">{{ old('deskripsi', $banner->deskripsi ?? '') }}</textarea>
-            </div>
+        <x-input 
+            label="Judul Banner" 
+            name="title" 
+            value="{{ isset($banner) ? $banner->title : '' }}" 
+            placeholder="Masukkan judul banner" 
+            required 
+        />
+        
+        <x-input 
+            label="Urutan Tampil" 
+            name="urutan" 
+            type="number"
+            value="{{ isset($banner) ? $banner->urutan : '0' }}" 
+            placeholder="0" 
+            required 
+        />
 
-            <div>
-                <label class="block text-sm font-bold text-gray-900 mb-2">Link URL (Opsional)</label>
-                <input type="url" name="link_url" value="{{ old('link_url', $banner->link_url ?? '') }}" placeholder="https://..." 
-                    class="w-full px-4 py-3 rounded-lg border border-border-low-contrast focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors bg-surface-dim">
-                <p class="mt-2 text-xs text-gray-500">Tautan jika banner ini dapat diklik.</p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-bold text-gray-900 mb-2">Nomor Urut Tampil <span class="text-error">*</span></label>
-                    <input type="number" name="urutan" value="{{ old('urutan', $banner->urutan ?? 0) }}" required min="0" 
-                        class="w-full px-4 py-3 rounded-lg border border-border-low-contrast focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors bg-surface-dim">
+        <div class="flex flex-col gap-2">
+            <label class="font-label-md text-label-md text-on-surface">Gambar Banner</label>
+            @if(isset($banner) && $banner->image_path)
+                <div class="mb-2">
+                    <img src="{{ Storage::url($banner->image_path) }}" alt="Gambar Banner" class="h-32 rounded-lg object-cover border border-border-low-contrast">
                 </div>
-                
-                <div class="flex items-end pb-3">
-                    <label class="flex items-center gap-3 cursor-pointer">
-                        <div class="relative flex items-center justify-center">
-                            <input type="checkbox" name="is_active" value="1" {{ old('is_active', $banner->is_active ?? true) ? 'checked' : '' }}
-                                class="peer sr-only">
-                            <div class="w-6 h-6 rounded border-2 border-gray-300 peer-checked:bg-primary peer-checked:border-primary transition-colors flex items-center justify-center">
-                                <span class="material-symbols-outlined text-white text-[16px] opacity-0 peer-checked:opacity-100">check</span>
-                            </div>
-                        </div>
-                        <span class="font-bold text-gray-900">Aktifkan Banner</span>
-                    </label>
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-sm font-bold text-gray-900 mb-2">Foto Banner <span class="text-error">*</span></label>
-                <div class="flex items-center gap-6 p-4 border border-border-low-contrast border-dashed rounded-xl bg-surface-dim">
-                    @if($isEdit && $banner->foto)
-                        <div class="h-20 w-32 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 shrink-0 shadow-sm">
-                            <img src="{{ Storage::url($banner->foto) }}" alt="Current photo" class="h-full w-full object-cover">
-                        </div>
-                    @endif
-                    <div class="flex-1">
-                        <input type="file" name="foto" accept="image/*" {{ $isEdit ? '' : 'required' }}
-                            class="block w-full text-sm text-gray-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:bg-primary file:text-white hover:file:bg-surface-tint transition-colors cursor-pointer">
-                        <p class="mt-2 text-xs text-gray-500">Format: JPG, PNG, WEBP (Max 2MB). Rekomendasi rasio lanskap (16:9).</p>
-                    </div>
-                </div>
-            </div>
+            @endif
+            <input type="file" name="image_path" accept="image/*" class="w-full px-4 py-3 bg-soft-beige border border-border-low-contrast rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary focus:outline-none transition-shadow" {{ !isset($banner) ? 'required' : '' }}>
+            <span class="text-xs text-secondary">Maksimal ukuran 2MB. Format JPG, PNG, atau WEBP.</span>
+            @error('image_path')
+                <span class="text-error text-xs mt-1">{{ $message }}</span>
+            @enderror
         </div>
 
-        <div class="pt-8 mt-8 border-t border-border-low-contrast flex justify-end gap-4">
-            <a href="{{ route('admin.banners.index') }}" class="px-6 py-3 rounded-lg font-bold text-gray-700 bg-white border border-border-low-contrast hover:bg-gray-50 transition-colors shadow-sm">
-                Batal
+        <div class="flex items-center gap-3 pt-2">
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" name="is_active" value="1" class="sr-only peer" {{ (isset($banner) && $banner->is_active) || !isset($banner) ? 'checked' : '' }}>
+                <div class="w-11 h-6 bg-surface-dim peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-border-low-contrast after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-success"></div>
+            </label>
+            <span class="font-label-md text-label-md text-on-surface">Banner Aktif</span>
+        </div>
+
+        <div class="mt-4 pt-6 border-t border-border-low-contrast flex justify-end gap-3">
+            <a href="{{ route('admin.banners.index') }}">
+                <x-button variant="secondary" type="button">Batal</x-button>
             </a>
-            <button type="submit" class="px-6 py-3 rounded-lg font-bold text-white bg-primary hover:bg-surface-tint transition-colors shadow-sm flex items-center gap-2">
-                <span class="material-symbols-outlined text-[20px]">save</span> Simpan Banner
-            </button>
+            <x-button variant="primary" type="submit">
+                {{ isset($banner) ? 'Simpan Perubahan' : 'Tambah Banner' }}
+            </x-button>
         </div>
     </form>
-</div>
+</x-card>
 @endsection

@@ -10,7 +10,7 @@
     </div>
 </section>
 
-<section class="py-section-gap bg-surface">
+<section class="py-section-gap bg-surface reveal">
     <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
             <!-- Left: Kontak Form & Info -->

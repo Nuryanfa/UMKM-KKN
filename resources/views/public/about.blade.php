@@ -16,7 +16,7 @@
 </section>
 
 <!-- Content Section -->
-<section class="py-section-gap bg-surface">
+<section class="py-section-gap bg-surface reveal">
     <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-2 gap-gutter items-center">
         <div>
             <h2 class="font-display text-headline-lg text-primary font-bold mb-stack-md">Akar Kebersamaan</h2>
@@ -33,7 +33,7 @@
 </section>
 
 <!-- Stats Section -->
-<section class="py-16 bg-soft-beige border-y border-border-low-contrast">
+<section class="py-16 bg-soft-beige border-y border-border-low-contrast reveal">
     <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter text-center">
             <div class="p-6">
@@ -53,7 +53,7 @@
 </section>
 
 <!-- Pillars Section -->
-<section class="py-section-gap bg-surface">
+<section class="py-section-gap bg-surface reveal">
     <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop text-center mb-16">
         <h2 class="font-display text-headline-lg text-primary font-bold">Tiga Pilar Komitmen Kami</h2>
     </div>
@@ -89,7 +89,7 @@
 </section>
 
 <!-- CTA Section -->
-<section class="py-20 bg-primary text-center">
+<section class="py-20 bg-primary text-center reveal">
     <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop text-white">
         <h2 class="font-display text-headline-lg font-bold mb-stack-md">Jadilah Bagian dari Perjalanan Kami</h2>
         <p class="text-body-lg text-on-primary-container max-w-2xl mx-auto mb-stack-lg">

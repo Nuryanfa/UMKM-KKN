@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+  <defs>
+    <linearGradient id="bg4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F3E5F5"/>
+      <stop offset="100%" style="stop-color:#E1BEE7"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg4)" rx="12"/>
+  <circle cx="550" cy="50" r="80" fill="#6A1B9A" opacity="0.07"/>
+  <circle cx="50" cy="350" r="100" fill="#6A1B9A" opacity="0.05"/>
+
+  <!-- Agriculture / Farming icon -->
+  <g transform="translate(180, 70)">
+    <!-- Soil mounds / rows -->
+    <ellipse cx="60" cy="130" rx="55" ry="18" fill="#795548" opacity="0.5"/>
+    <!-- Plant 1 -->
+    <rect x="55" y="80" width="5" height="50" fill="#558B2F" opacity="0.8"/>
+    <ellipse cx="57" cy="75" rx="18" ry="12" fill="#7CB342" opacity="0.8"/>
+    <ellipse cx="50" cy="85" rx="12" ry="8" fill="#8BC34A" opacity="0.7" transform="rotate(-30, 50, 85)"/>
+    <ellipse cx="65" cy="85" rx="12" ry="8" fill="#8BC34A" opacity="0.7" transform="rotate(30, 65, 85)"/>
+    <!-- Plant 2 -->
+    <rect x="80" y="95" width="4" height="35" fill="#558B2F" opacity="0.8"/>
+    <ellipse cx="82" cy="90" rx="14" ry="10" fill="#7CB342" opacity="0.8"/>
+    <!-- Plant 3 -->
+    <rect x="30" y="100" width="4" height="30" fill="#558B2F" opacity="0.8"/>
+    <ellipse cx="32" cy="96" rx="14" ry="10" fill="#7CB342" opacity="0.8"/>
+    <!-- Sun -->
+    <circle cx="100" cy="30" r="20" fill="#FDD835" opacity="0.6"/>
+    <line x1="100" y1="5" x2="100" y2="0" stroke="#FDD835" stroke-width="3" opacity="0.5"/>
+    <line x1="125" y1="30" x2="130" y2="30" stroke="#FDD835" stroke-width="3" opacity="0.5"/>
+    <line x1="100" y1="55" x2="100" y2="60" stroke="#FDD835" stroke-width="3" opacity="0.5"/>
+    <line x1="75" y1="30" x2="70" y2="30" stroke="#FDD835" stroke-width="3" opacity="0.5"/>
+    <!-- Watering can -->
+    <rect x="5" y="90" width="25" height="18" rx="3" fill="#29B6F6" opacity="0.7"/>
+    <path d="M 30 95 Q 45 90 40 105" fill="none" stroke="#29B6F6" stroke-width="3" opacity="0.7"/>
+    <!-- Water drops -->
+    <line x1="42" y1="107" x2="42" y2="115" stroke="#29B6F6" stroke-width="2" opacity="0.5"/>
+    <line x1="46" y1="105" x2="48" y2="113" stroke="#29B6F6" stroke-width="2" opacity="0.5"/>
+  </g>
+  
+  <text x="300" y="255" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#6A1B9A" text-anchor="middle" opacity="0.85">Pertanian &amp; Perkebunan</text>
+  <text x="300" y="283" font-family="Arial, sans-serif" font-size="13" fill="#7B1FA2" text-anchor="middle" opacity="0.7">Hasil Bumi Segar Desa</text>
+</svg>

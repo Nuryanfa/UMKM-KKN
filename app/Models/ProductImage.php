@@ -37,6 +37,6 @@ class ProductImage extends Model
         if (file_exists(storage_path("app/public/{$this->path}"))) {
             return asset("storage/{$this->path}");
         }
-        return asset('images/placeholder-product.png');
+        return 'https://images.unsplash.com/photo-1608500218890-b77e59fb9ddf?w=600&h=400&fit=crop&q=80';
     }
 }

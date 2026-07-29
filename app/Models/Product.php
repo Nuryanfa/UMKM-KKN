@@ -92,7 +92,13 @@ class Product extends Model
         if ($this->foto_produk && file_exists(storage_path("app/public/{$this->foto_produk}"))) {
             return asset("storage/{$this->foto_produk}");
         }
-        return asset('images/placeholder-product.png');
+        // Real product photos from Unsplash
+        $productImages = [
+            'https://images.unsplash.com/photo-1608500218890-b77e59fb9ddf?w=600&h=400&fit=crop&q=80', // Snacks
+            'https://images.unsplash.com/photo-1587393855524-087f83d95bc9?w=600&h=400&fit=crop&q=80', // Wood craft
+            'https://images.unsplash.com/photo-1504624720567-64a41aa25d70?w=600&h=400&fit=crop&q=80', // Food
+        ];
+        return $productImages[$this->id % count($productImages)];
     }
 
     /**

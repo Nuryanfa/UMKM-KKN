@@ -29,7 +29,7 @@
                 <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
                     <span class="material-symbols-outlined text-primary">search</span>
                 </div>
-                <input name="search" value="{{ request('search') }}" class="block w-full p-4 pl-12 text-body-md font-body-md text-on-background bg-soft-beige border-none rounded-full focus:ring-2 focus:ring-primary focus:outline-none transition-shadow shadow-sm" placeholder="Cari produk kerajinan, pangan, dll..." type="search"/>
+                <input name="search" value="{{ request('search') }}" class="block w-full p-4 pl-12 text-body-md font-body-md text-on-background bg-white border border-border-low-contrast rounded-full focus:ring-2 focus:ring-primary focus:outline-none transition-shadow shadow-soft" placeholder="Cari produk kerajinan, pangan, dll..." type="search"/>
                 @if(request('category'))
                     <input type="hidden" name="category" value="{{ request('category') }}">
                 @endif

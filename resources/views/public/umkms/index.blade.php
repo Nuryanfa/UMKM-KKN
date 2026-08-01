@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-8 pb-stack-lg md:pb-section-gap flex flex-col gap-stack-lg">
+<div class="w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-8 pb-stack-lg md:pb-section-gap">
     
     {{-- Breadcrumbs --}}
     <nav class="flex items-center gap-2 text-label-sm text-on-surface-variant mb-4">
@@ -14,23 +14,23 @@
     </nav>
 
     {{-- Page Header --}}
-    <div class="mb-stack-lg reveal">
+    <div class="mb-stack-md" data-aos="fade-in">
         <h1 class="font-display text-display-lg text-on-surface mb-stack-sm">Direktori UMKM Desa</h1>
         <p class="text-body-lg text-on-surface-variant max-w-2xl">Kenali para pengrajin dan pengusaha lokal yang menjadi tulang punggung ekonomi desa kami.</p>
     </div>
 
     {{-- Search & Filter --}}
-    <div class="flex flex-col sm:flex-row justify-between items-center gap-stack-md bg-white p-stack-md rounded-xl border border-border-low-contrast ambient-shadow">
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-stack-md mb-stack-sm">
         <form action="{{ route('umkms.index') }}" method="GET" class="relative w-full sm:w-96">
             @if(request('kategori'))
                 <input type="hidden" name="kategori" value="{{ request('kategori') }}">
             @endif
             <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-primary">search</span>
-            <input name="q" value="{{ request('q') }}" class="w-full pl-12 pr-4 py-3 bg-soft-beige border-none rounded-full text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:bg-white transition-colors" placeholder="Cari UMKM..." type="text">
+            <input name="q" value="{{ request('q') }}" class="w-full pl-12 pr-4 py-3 bg-white border border-border-low-contrast rounded-full shadow-soft text-body-md text-on-surface focus:ring-2 focus:ring-primary transition-colors" placeholder="Cari UMKM..." type="text">
         </form>
         <div class="flex items-center gap-stack-sm w-full sm:w-auto">
             <span class="text-label-md text-on-surface-variant whitespace-nowrap">Kategori:</span>
-            <select onchange="window.location.href='{{ route('umkms.index') }}?kategori=' + this.value + '{{ request('q') ? '&q='.request('q') : '' }}'" class="bg-soft-beige border-none text-body-md text-on-surface rounded-lg py-2 pl-4 pr-10 focus:ring-2 focus:ring-primary cursor-pointer w-full sm:w-auto">
+            <select onchange="window.location.href='{{ route('umkms.index') }}?kategori=' + this.value + '{{ request('q') ? '&q='.request('q') : '' }}'" class="bg-white border border-border-low-contrast shadow-soft text-body-md text-on-surface rounded-lg py-2 pl-4 pr-10 focus:ring-2 focus:ring-primary cursor-pointer w-full sm:w-auto">
                 <option value="">Semua</option>
                 @foreach($categories as $category)
                     <option value="{{ $category->slug }}" {{ request('kategori') == $category->slug ? 'selected' : '' }}>{{ $category->nama }}</option>

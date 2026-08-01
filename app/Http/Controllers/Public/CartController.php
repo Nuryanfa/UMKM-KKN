@@ -3,30 +3,34 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
-use App\Models\Product;
+use App\Services\Cart\CartService;
+use App\Services\Checkout\CheckoutService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
 
 class CartController extends Controller
 {
+    protected CartService $cartService;
+    protected CheckoutService $checkoutService;
+
+    public function __construct(CartService $cartService, CheckoutService $checkoutService)
+    {
+        $this->cartService = $cartService;
+        $this->checkoutService = $checkoutService;
+    }
+
     /**
      * Display the cart contents.
      */
     public function index()
     {
-        $cart = Session::get('cart', []);
-        
-        // Calculate subtotal
-        $subtotal = 0;
-        foreach ($cart as $item) {
-            $subtotal += $item['price'] * $item['quantity'];
-        }
+        $cart = $this->cartService->getCart();
+        $subtotal = $this->cartService->getSubtotal();
         
         return view('public.cart.index', compact('cart', 'subtotal'));
     }
 
     /**
-     * Add a product to the cart.
+     * Add a product to the cart (AJAX).
      */
     public function add(Request $request)
     {
@@ -35,28 +39,32 @@ class CartController extends Controller
             'quantity' => 'required|integer|min:1'
         ]);
 
-        $product = Product::with('umkm')->findOrFail($request->product_id);
-        $cart = Session::get('cart', []);
+        $result = $this->cartService->addItem($request->product_id, $request->quantity, false);
         
-        $cartKey = 'product_' . $product->id;
-        
-        if (isset($cart[$cartKey])) {
-            $cart[$cartKey]['quantity'] += $request->quantity;
-        } else {
-            $cart[$cartKey] = [
-                'id' => $product->id,
-                'name' => $product->nama_produk,
-                'price' => $product->harga,
-                'quantity' => $request->quantity,
-                'image' => $product->foto_produk,
-                'umkm_name' => $product->umkm ? $product->umkm->nama_umkm : '-',
-                'slug' => $product->slug
-            ];
+        if (isset($result['status']) && $result['status'] === 'conflict') {
+            return response()->json($result);
         }
         
-        Session::put('cart', $cart);
+        if (isset($result['status']) && $result['status'] === 'error') {
+            return response()->json($result, 400);
+        }
+
+        return response()->json($result);
+    }
+    
+    /**
+     * Force replace a product to the cart (AJAX).
+     */
+    public function replace(Request $request)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'quantity' => 'required|integer|min:1'
+        ]);
+
+        $result = $this->cartService->addItem($request->product_id, $request->quantity, true);
         
-        return redirect()->route('cart.index')->with('success', 'Produk berhasil ditambahkan ke keranjang.');
+        return response()->json($result);
     }
 
     /**
@@ -69,16 +77,13 @@ class CartController extends Controller
             'quantity' => 'required|integer|min:1'
         ]);
 
-        $cart = Session::get('cart', []);
-        $cartKey = 'product_' . $request->product_id;
-
-        if (isset($cart[$cartKey])) {
-            $cart[$cartKey]['quantity'] = $request->quantity;
-            Session::put('cart', $cart);
-            return response()->json(['success' => true, 'message' => 'Keranjang diperbarui']);
+        $result = $this->cartService->updateItem($request->product_id, $request->quantity);
+        
+        if ($result['status'] === 'success') {
+            return response()->json($result);
         }
         
-        return response()->json(['success' => false, 'message' => 'Produk tidak ditemukan di keranjang'], 404);
+        return response()->json($result, 404);
     }
 
     /**
@@ -90,16 +95,13 @@ class CartController extends Controller
             'product_id' => 'required'
         ]);
 
-        $cart = Session::get('cart', []);
-        $cartKey = 'product_' . $request->product_id;
+        $result = $this->cartService->removeItem($request->product_id);
 
-        if (isset($cart[$cartKey])) {
-            unset($cart[$cartKey]);
-            Session::put('cart', $cart);
-            return redirect()->back()->with('success', 'Produk dihapus dari keranjang.');
+        if ($result['status'] === 'success') {
+            return redirect()->back()->with('success', $result['message']);
         }
 
-        return redirect()->back()->with('error', 'Produk tidak ditemukan.');
+        return redirect()->back()->with('error', $result['message']);
     }
     
     /**
@@ -107,16 +109,13 @@ class CartController extends Controller
      */
     public function checkout()
     {
-        $cart = Session::get('cart', []);
+        $cart = $this->cartService->getCart();
         
         if (empty($cart)) {
             return redirect()->route('cart.index')->with('error', 'Keranjang Anda kosong.');
         }
         
-        $subtotal = 0;
-        foreach ($cart as $item) {
-            $subtotal += $item['price'] * $item['quantity'];
-        }
+        $subtotal = $this->cartService->getSubtotal();
         
         return view('public.cart.checkout', compact('cart', 'subtotal'));
     }
@@ -127,79 +126,22 @@ class CartController extends Controller
     public function processCheckout(Request $request)
     {
         $request->validate([
-            'namaLengkap' => 'required|string|max:255',
-            'noWhatsapp' => 'required|string|max:20',
-            'alamatLengkap' => 'required|string',
-            'catatanTambahan' => 'nullable|string',
+            'nama_pembeli' => 'required|string|max:255',
+            'telepon' => 'required|string|max:20',
+            'alamat' => 'required|string',
+            'catatan' => 'nullable|string',
         ]);
 
-        $cart = Session::get('cart', []);
-        
-        if (empty($cart)) {
-            return redirect()->route('cart.index')->with('error', 'Keranjang Anda kosong.');
-        }
-
-        $subtotal = 0;
-        foreach ($cart as $item) {
-            $subtotal += $item['price'] * $item['quantity'];
-        }
-
-        // 1. Create Order
-        $order = \App\Models\Order::create([
-            'session_id' => $request->session()->getId(),
-            'name' => $request->namaLengkap,
-            'whatsapp' => $request->noWhatsapp,
-            'address' => $request->alamatLengkap,
-            'notes' => $request->catatanTambahan,
-            'subtotal' => $subtotal,
-            'status' => 'Baru',
-        ]);
-
-        // 2. Create Order Items and build WA message
-        $message = "Halo, saya ingin memesan produk dari Desa Mandiri.\n\n";
-        $message .= "*Data Pembeli*\n";
-        $message .= "Nama: {$order->name}\n";
-        $message .= "No. WA: {$order->whatsapp}\n";
-        $message .= "Alamat: {$order->address}\n";
-        if ($order->notes) {
-            $message .= "Catatan: {$order->notes}\n";
-        }
-        $message .= "\n*Rincian Pesanan:*\n";
-
-        $i = 1;
-        foreach ($cart as $item) {
-            $itemTotal = $item['price'] * $item['quantity'];
+        try {
+            $buyerData = $request->only(['nama_pembeli', 'telepon', 'alamat', 'catatan']);
+            $whatsappUrl = $this->checkoutService->processCheckout($buyerData, $request->session()->getId());
             
-            \App\Models\OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $item['id'],
-                'product_name' => $item['name'],
-                'price' => $item['price'],
-                'quantity' => $item['quantity'],
-                'subtotal' => $itemTotal,
-            ]);
+            return redirect()->away($whatsappUrl);
             
-            $message .= "{$i}. {$item['name']}\n";
-            $message .= "   Jumlah: {$item['quantity']}\n";
-            $message .= "   Toko: {$item['umkm_name']}\n";
-            $message .= "   Subtotal: Rp " . number_format($itemTotal, 0, ',', '.') . "\n\n";
-            $i++;
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->route('cart.index')->with('error', $e->getMessage());
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage())->withInput();
         }
-
-        $message .= "====================\n";
-        $message .= "Total Pembayaran: Rp " . number_format($subtotal, 0, ',', '.') . "\n\n";
-        $message .= "Mohon informasi ketersediaan barang dan biaya pengirimannya. Terima kasih.";
-        
-        $phone = setting('kontak_telepon', '081234567890');
-        if (strpos($phone, '0') === 0) {
-            $phone = '62' . substr($phone, 1);
-        }
-        
-        $whatsappUrl = "https://wa.me/{$phone}?text=" . urlencode($message);
-        
-        // 3. Clear cart
-        Session::forget('cart');
-        
-        return redirect()->away($whatsappUrl);
     }
 }

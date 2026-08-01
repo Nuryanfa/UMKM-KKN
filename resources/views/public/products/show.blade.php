@@ -82,28 +82,45 @@
             @endif
 
             <!-- CTAs -->
-            <form action="{{ route('cart.add') }}" method="POST" class="mt-auto flex flex-col gap-stack-sm">
-                @csrf
-                <input type="hidden" name="product_id" value="{{ $product->id }}">
-                
-                <div class="flex items-center justify-between bg-soft-beige rounded-xl p-3 border border-border-low-contrast mb-2">
-                    <span class="font-label-md text-secondary ml-2">Jumlah:</span>
-                    <div class="flex items-center gap-4 bg-white border border-border-low-contrast rounded-lg p-1">
-                        <button type="button" onclick="document.getElementById('qty').value = Math.max(1, parseInt(document.getElementById('qty').value) - 1)" class="w-8 h-8 flex items-center justify-center rounded text-primary hover:bg-soft-beige transition-colors">-</button>
-                        <input type="number" id="qty" name="quantity" value="1" min="1" class="w-12 text-center border-none font-bold text-body-md focus:ring-0 p-0 bg-transparent">
-                        <button type="button" onclick="document.getElementById('qty').value = parseInt(document.getElementById('qty').value) + 1" class="w-8 h-8 flex items-center justify-center rounded text-primary hover:bg-soft-beige transition-colors">+</button>
+            <div x-data="cartForm()" class="mt-auto flex flex-col gap-stack-sm">
+                <!-- Modal Konfirmasi -->
+                <div x-show="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" style="display: none;" x-transition>
+                    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl" @click.away="showModal = false">
+                        <div class="flex items-center gap-4 text-error mb-4">
+                            <span class="material-symbols-outlined text-4xl">warning</span>
+                            <h3 class="text-title-lg font-title-lg">Beda UMKM</h3>
+                        </div>
+                        <p class="text-body-md text-on-surface-variant mb-6">
+                            Keranjang Anda saat ini berisi produk dari <strong x-text="currentUmkm"></strong>. 
+                            Anda hanya dapat memesan dari satu UMKM dalam satu transaksi.
+                            <br><br>
+                            Apakah Anda ingin mengosongkan keranjang dan beralih berbelanja di <strong x-text="newUmkm"></strong>?
+                        </p>
+                        <div class="flex gap-4 justify-end">
+                            <button @click="showModal = false" class="px-4 py-2 font-label-md text-primary hover:bg-soft-beige rounded-xl transition-colors">Batal</button>
+                            <button @click="forceReplaceCart()" class="px-4 py-2 bg-primary text-white font-label-md rounded-xl hover:bg-primary-container transition-colors shadow-soft">Ya, Ganti UMKM</button>
+                        </div>
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-4 rounded-xl font-label-md text-label-md text-white bg-primary hover:bg-primary-container transition-colors shadow-soft hover:shadow-soft-hover flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined">add_shopping_cart</span>
-                    Tambah ke Keranjang
+                <div class="flex items-center justify-between bg-soft-beige rounded-xl p-3 border border-border-low-contrast mb-2">
+                    <span class="font-label-md text-secondary ml-2">Jumlah:</span>
+                    <div class="flex items-center gap-4 bg-white border border-border-low-contrast rounded-lg p-1">
+                        <button type="button" @click="quantity = Math.max(1, quantity - 1)" class="w-8 h-8 flex items-center justify-center rounded text-primary hover:bg-soft-beige transition-colors">-</button>
+                        <input type="number" x-model="quantity" min="1" class="w-12 text-center border-none font-bold text-body-md focus:ring-0 p-0 bg-transparent">
+                        <button type="button" @click="quantity++" class="w-8 h-8 flex items-center justify-center rounded text-primary hover:bg-soft-beige transition-colors">+</button>
+                    </div>
+                </div>
+
+                <button @click="addToCart()" :disabled="loading" class="w-full py-4 rounded-xl font-label-md text-label-md text-white bg-primary hover:bg-primary-container disabled:opacity-50 transition-colors shadow-soft hover:shadow-soft-hover flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined" x-text="loading ? 'hourglass_empty' : 'add_shopping_cart'"></span>
+                    <span x-text="loading ? 'Memproses...' : 'Tambah ke Keranjang'"></span>
                 </button>
                 <a href="https://wa.me/{{ setting('kontak_telepon', '081234567890') }}?text={{ urlencode('Halo, saya ingin bertanya tentang produk ' . $product->nama_produk) }}" target="_blank" class="w-full py-4 rounded-xl font-label-md text-label-md text-primary bg-transparent border border-primary hover:bg-soft-beige transition-colors flex items-center justify-center gap-2">
                     <span class="material-symbols-outlined">chat</span>
                     Tanya via WhatsApp
                 </a>
-            </form>
+            </div>
         </div>
     </div>
 
@@ -146,5 +163,84 @@
         btn.classList.add('border-primary');
         btn.classList.remove('opacity-60');
     }
+
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('cartForm', () => ({
+            productId: {{ $product->id }},
+            quantity: 1,
+            loading: false,
+            showModal: false,
+            currentUmkm: '',
+            newUmkm: '',
+            
+            async addToCart() {
+                this.loading = true;
+                
+                try {
+                    const response = await fetch('{{ route("cart.add") }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            product_id: this.productId,
+                            quantity: this.quantity
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.status === 'conflict') {
+                        this.currentUmkm = data.current_umkm;
+                        this.newUmkm = data.new_umkm;
+                        this.showModal = true;
+                    } else if (data.status === 'success') {
+                        // Redirect or show success
+                        window.location.href = '{{ route("cart.index") }}';
+                    } else {
+                        alert(data.message || 'Terjadi kesalahan.');
+                    }
+                } catch (error) {
+                    alert('Terjadi kesalahan koneksi.');
+                } finally {
+                    this.loading = false;
+                }
+            },
+            
+            async forceReplaceCart() {
+                this.loading = true;
+                this.showModal = false;
+                
+                try {
+                    const response = await fetch('{{ route("cart.replace") }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            product_id: this.productId,
+                            quantity: this.quantity
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.status === 'success') {
+                        window.location.href = '{{ route("cart.index") }}';
+                    } else {
+                        alert(data.message || 'Terjadi kesalahan.');
+                    }
+                } catch (error) {
+                    alert('Terjadi kesalahan koneksi.');
+                } finally {
+                    this.loading = false;
+                }
+            }
+        }));
+    });
 </script>
 @endpush

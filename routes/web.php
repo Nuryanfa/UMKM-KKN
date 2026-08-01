@@ -51,6 +51,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Cart & Checkout Routes
 Route::get('/keranjang', [\App\Http\Controllers\Public\CartController::class, 'index'])->name('cart.index');
 Route::post('/keranjang/tambah', [\App\Http\Controllers\Public\CartController::class, 'add'])->name('cart.add');
+Route::post('/keranjang/replace', [\App\Http\Controllers\Public\CartController::class, 'replace'])->name('cart.replace');
 Route::post('/keranjang/update', [\App\Http\Controllers\Public\CartController::class, 'update'])->name('cart.update');
 Route::post('/keranjang/hapus', [\App\Http\Controllers\Public\CartController::class, 'remove'])->name('cart.remove');
 Route::get('/keranjang/checkout', [\App\Http\Controllers\Public\CartController::class, 'checkout'])->name('cart.checkout');

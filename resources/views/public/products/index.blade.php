@@ -42,22 +42,39 @@
         <!-- Sidebar Filters -->
         <aside class="w-full md:w-64 flex-shrink-0" data-aos="fade-right" data-aos-delay="100">
             <form action="{{ route('products.index') }}" method="GET" id="filter-form">
-                <div class="bg-white p-stack-md rounded-4 border border-border-low-contrast shadow-soft sticky top-40">
-                    <div class="flex justify-between items-center mb-stack-md border-b border-border-low-contrast pb-stack-sm">
+                <div class="bg-white p-4 md:p-stack-md rounded-2xl md:rounded-4 border-b md:border border-border-low-contrast shadow-none md:shadow-soft sticky top-32 md:top-40 -mx-margin-mobile px-margin-mobile md:mx-0 md:px-stack-md">
+                    <div class="hidden md:flex justify-between items-center mb-stack-md border-b border-border-low-contrast pb-stack-sm">
                         <h2 class="text-title-lg font-title-lg">Filter</h2>
                         <a href="{{ route('products.index') }}" class="text-label-sm font-label-sm text-error hover:underline transition-all">Reset Filter</a>
                     </div>
                     
                     <!-- Category Filter -->
-                    <div class="mb-stack-lg">
-                        <h3 class="text-label-md font-label-md mb-stack-sm text-secondary">Kategori</h3>
-                        <div class="space-y-2">
-                            <label class="flex items-center space-x-3 cursor-pointer group">
+                    <div class="md:mb-stack-lg">
+                        <h3 class="hidden md:block text-label-md font-label-md mb-stack-sm text-secondary">Kategori</h3>
+                        
+                        <!-- Mobile Horizontal Scroll / Desktop Vertical List -->
+                        <div class="flex overflow-x-auto snap-x md:flex-col gap-2 md:gap-2 pb-2 md:pb-0 scrollbar-hide md:scrollbar-default -mx-margin-mobile px-margin-mobile md:mx-0 md:px-0">
+                            <!-- Mobile 'Semua' Chip -->
+                            <label class="md:hidden flex-shrink-0 snap-start">
+                                <input type="radio" name="category" value="" onchange="this.form.submit()" class="hidden" {{ !request('category') ? 'checked' : '' }}/>
+                                <span class="block px-4 py-1.5 rounded-full text-label-sm font-semibold whitespace-nowrap transition-colors border {{ !request('category') ? 'bg-primary text-white border-primary' : 'bg-white text-secondary border-border-low-contrast' }}">Semua</span>
+                            </label>
+
+                            <!-- Desktop 'Semua' Radio -->
+                            <label class="hidden md:flex items-center space-x-3 cursor-pointer group">
                                 <input type="radio" name="category" value="" onchange="this.form.submit()" class="form-checkbox h-5 w-5 text-primary rounded-full border-outline focus:ring-primary focus:ring-offset-0 transition-colors cursor-pointer" {{ !request('category') ? 'checked' : '' }}/>
                                 <span class="text-body-md font-body-md text-on-background group-hover:text-primary transition-colors {{ !request('category') ? 'font-bold text-primary' : '' }}">Semua Kategori</span>
                             </label>
+
                             @foreach(\App\Models\Category::orderBy('nama')->get() as $cat)
-                            <label class="flex items-center space-x-3 cursor-pointer group">
+                            <!-- Mobile Chip -->
+                            <label class="md:hidden flex-shrink-0 snap-start">
+                                <input type="radio" name="category" value="{{ $cat->slug }}" onchange="this.form.submit()" class="hidden" {{ request('category') == $cat->slug ? 'checked' : '' }}/>
+                                <span class="block px-4 py-1.5 rounded-full text-label-sm font-semibold whitespace-nowrap transition-colors border {{ request('category') == $cat->slug ? 'bg-primary text-white border-primary' : 'bg-white text-secondary border-border-low-contrast' }}">{{ $cat->nama }}</span>
+                            </label>
+
+                            <!-- Desktop Radio -->
+                            <label class="hidden md:flex items-center space-x-3 cursor-pointer group">
                                 <input type="radio" name="category" value="{{ $cat->slug }}" onchange="this.form.submit()" class="form-checkbox h-5 w-5 text-primary rounded-full border-outline focus:ring-primary focus:ring-offset-0 transition-colors cursor-pointer" {{ request('category') == $cat->slug ? 'checked' : '' }}/>
                                 <span class="text-body-md font-body-md text-on-background group-hover:text-primary transition-colors {{ request('category') == $cat->slug ? 'font-bold text-primary' : '' }}">{{ $cat->nama }}</span>
                             </label>
@@ -94,23 +111,45 @@
                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-gutter mb-stack-lg">
                     @php $delay = 0; @endphp
                     @foreach($products as $product)
-                    <a href="{{ route('products.show', $product->slug) }}" class="bg-white rounded-2xl overflow-hidden border border-border-low-contrast shadow-soft hover:shadow-soft-hover transform transition-all duration-300 hover:-translate-y-1 group flex flex-col cursor-pointer" data-aos="fade-up" data-aos-delay="{{ $delay }}">
-                        <div class="relative w-full aspect-square overflow-hidden bg-soft-beige">
-                            <img alt="{{ $product->nama_produk }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="{{ $product->getFotoUrl() }}"/>
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                            @if($product->category)
-                            <div class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full text-[10px] font-bold text-primary shadow-sm border border-border-low-contrast">
-                                {{ $product->category->nama }}
+                    <article class="bg-white rounded-2xl overflow-hidden border border-border-low-contrast shadow-soft hover:shadow-soft-hover transform transition-all duration-300 hover:-translate-y-1 group flex flex-col" data-aos="fade-up" data-aos-delay="{{ $delay }}">
+                        <a href="{{ route('products.show', $product->slug) }}" class="block">
+                            <div class="relative w-full aspect-square overflow-hidden bg-soft-beige img-skeleton" x-data="{ loaded: false }">
+                                <img 
+                                    alt="{{ $product->nama_produk }}" 
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+                                    src="{{ $product->getFotoUrl() }}"
+                                    x-on:load="loaded = true"
+                                    x-bind:class="loaded ? 'opacity-100' : 'opacity-0'"
+                                />
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                @if($product->category)
+                                <div class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full text-[10px] font-bold text-primary shadow-sm border border-border-low-contrast">
+                                    {{ $product->category->nama }}
+                                </div>
+                                @endif
                             </div>
-                            @endif
-                        </div>
+                        </a>
                         <div class="p-4 flex-grow flex flex-col justify-between bg-white">
                             <div>
-                                <h3 class="text-title-lg font-title-lg text-on-background line-clamp-2 mb-1 group-hover:text-primary transition-colors">{{ $product->nama_produk }}</h3>
+                                <a href="{{ route('products.show', $product->slug) }}" class="hover:text-primary transition-colors">
+                                    <h3 class="text-title-lg font-title-lg text-on-background line-clamp-2 mb-1 group-hover:text-primary transition-colors">{{ $product->nama_produk }}</h3>
+                                </a>
+                                @if($product->umkm)
+                                    <p class="text-label-sm text-on-surface-variant mb-1 truncate">{{ $product->umkm->nama_umkm }}</p>
+                                @endif
                             </div>
-                            <p class="text-headline-md font-headline-md text-primary mt-2">Rp {{ number_format($product->harga, 0, ',', '.') }}</p>
+                            <div class="flex items-center justify-between mt-2 gap-2">
+                                <p class="text-headline-md font-headline-md text-primary">Rp {{ number_format($product->harga, 0, ',', '.') }}</p>
+                                {{-- Quick Add to Cart Button --}}
+                                <button
+                                    onclick="quickAddToCart({{ $product->id }}, this)"
+                                    title="Tambah ke Keranjang"
+                                    class="w-9 h-9 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary-dark transition-all shadow-sm active:scale-[0.90] shrink-0">
+                                    <span class="material-symbols-outlined text-[18px]">add</span>
+                                </button>
+                            </div>
                         </div>
-                    </a>
+                    </article>
                     @php $delay += 50; @endphp
                     @endforeach
                 </div>
@@ -122,15 +161,90 @@
                     </div>
                 @endif
             @else
-                <!-- Empty State -->
-                <div class="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-2xl border border-border-low-contrast mt-4 shadow-soft">
-                    <span class="material-symbols-outlined text-[64px] text-outline-variant mb-4">inventory_2</span>
-                    <h3 class="font-headline-md text-headline-md text-on-background mb-2">Tidak ada produk ditemukan</h3>
-                    <p class="font-body-md text-body-md text-secondary mb-6">Coba sesuaikan filter kategori atau kata kunci pencarian Anda.</p>
-                    <a href="{{ route('products.index') }}" class="bg-primary text-white px-6 py-3 rounded-full font-label-md text-label-md hover:bg-surface-tint transition-all">Reset Filter</a>
+                {{-- Empty State Menarik --}}
+                <div class="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-2xl border border-dashed border-border-low-contrast mt-4">
+                    <div class="w-24 h-24 bg-soft-beige rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                        <span class="material-symbols-outlined text-[48px] text-on-surface-variant">search_off</span>
+                    </div>
+                    <h3 class="font-display text-headline-md text-on-surface mb-2">Produk Tidak Ditemukan</h3>
+                    <p class="font-body-md text-body-md text-on-surface-variant mb-2 max-w-sm">
+                        Hmm, kami tidak menemukan produk untuk
+                        @if(request('search'))
+                            "<strong>{{ request('search') }}</strong>"
+                        @else
+                            filter yang dipilih
+                        @endif
+                    </p>
+                    <p class="text-label-sm text-on-surface-variant mb-6">Coba ganti kata kunci atau reset filter kategori.</p>
+                    <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-label-md text-label-md hover:bg-primary-dark transition-all shadow-sm active:scale-[0.98]">
+                        <span class="material-symbols-outlined text-[18px]">refresh</span>
+                        Lihat Semua Produk
+                    </a>
                 </div>
             @endif
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+/**
+ * Quick Add to Cart — tambah 1 item langsung dari kartu produk
+ * tanpa harus masuk ke halaman detail produk.
+ */
+async function quickAddToCart(productId, btn) {
+    // Feedback visual seketika
+    const icon = btn.querySelector('.material-symbols-outlined');
+    const original = icon.textContent;
+    btn.disabled = true;
+    icon.textContent = 'hourglass_empty';
+
+    try {
+        const response = await fetch('{{ route("cart.add") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ product_id: productId, quantity: 1 })
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'success') {
+            icon.textContent = 'check';
+            btn.classList.replace('bg-primary', 'bg-success');
+            showCartToast('✓ Ditambahkan ke keranjang!');
+            setTimeout(() => {
+                icon.textContent = original;
+                btn.classList.replace('bg-success', 'bg-primary');
+                btn.disabled = false;
+            }, 1800);
+        } else if (data.status === 'conflict') {
+            // Tampilkan toast dan arahkan ke keranjang untuk konfirmasi
+            icon.textContent = original;
+            btn.disabled = false;
+            showCartToast('Keranjang berisi produk dari UMKM lain. Lihat detail produk untuk mengganti.');
+        } else {
+            icon.textContent = original;
+            btn.disabled = false;
+            showCartToast((data.message || 'Gagal menambahkan.'), true);
+        }
+    } catch (e) {
+        icon.textContent = original;
+        btn.disabled = false;
+        showCartToast('Koneksi bermasalah.', true);
+    }
+}
+
+function showCartToast(msg, isError = false) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.className = `fixed bottom-6 left-1/2 -translate-x-1/2 text-white text-label-md px-5 py-3 rounded-full shadow-xl z-50 transition-all ${isError ? 'bg-error' : 'bg-on-surface'}`;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2500);
+}
+</script>
+@endpush

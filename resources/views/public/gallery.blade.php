@@ -48,12 +48,19 @@
         </div>
     @else
         {{-- Empty State --}}
-        <div class="text-center py-section-gap bg-white rounded-xl border border-border-low-contrast ambient-shadow">
-            <span class="material-symbols-outlined text-[48px] text-surface-dim mb-4">photo_library</span>
-            <h3 class="font-display text-title-lg text-on-surface mb-2">Album Galeri Kosong</h3>
-            <p class="text-body-md text-on-surface-variant max-w-sm mx-auto">
-                Saat ini belum ada dokumentasi foto yang diunggah. Silakan cek kembali nanti untuk melihat aktivitas desa kami.
+        <div class="flex flex-col items-center justify-center py-20 px-6 text-center bg-white rounded-2xl border border-dashed border-border-low-contrast">
+            <div class="w-24 h-24 bg-soft-beige rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <span class="material-symbols-outlined text-[48px] text-on-surface-variant">photo_library</span>
+            </div>
+            <h3 class="font-display text-headline-md text-on-surface mb-2">Album Galeri Kosong</h3>
+            <p class="text-body-md text-on-surface-variant max-w-sm mx-auto mb-2">
+                Saat ini belum ada dokumentasi foto yang diunggah.
             </p>
+            <p class="text-label-sm text-on-surface-variant mb-6">Kunjungi lagi nanti untuk melihat aktivitas desa kami</p>
+            <a href="{{ route('home') }}" class="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-label-md hover:bg-primary-dark transition-all shadow-sm active:scale-[0.98]">
+                <span class="material-symbols-outlined text-[18px]">home</span>
+                Kembali ke Beranda
+            </a>
         </div>
     @endif
     

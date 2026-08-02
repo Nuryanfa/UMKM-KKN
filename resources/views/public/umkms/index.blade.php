@@ -91,10 +91,31 @@
             {{ $umkms->links() }}
         </div>
     @else
-        <div class="text-center py-section-gap bg-white rounded-xl border border-border-low-contrast ambient-shadow">
-            <span class="material-symbols-outlined text-[48px] text-surface-dim mb-4">storefront</span>
-            <h3 class="font-display text-title-lg text-on-surface mb-2">Belum Ada UMKM Terdaftar</h3>
-            <p class="text-body-md text-on-surface-variant">Daftar mitra UMKM akan segera hadir.</p>
+        <div class="flex flex-col items-center justify-center py-20 px-6 text-center bg-white rounded-2xl border border-dashed border-border-low-contrast mt-4">
+            <div class="w-24 h-24 bg-soft-beige rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <span class="material-symbols-outlined text-[48px] text-on-surface-variant">storefront</span>
+            </div>
+            @if(request('q'))
+                <h3 class="font-display text-headline-md text-on-surface mb-2">UMKM Tidak Ditemukan</h3>
+                <p class="text-body-md text-on-surface-variant mb-2 max-w-sm">
+                    Kami tidak menemukan UMKM untuk "<strong>{{ request('q') }}</strong>"
+                </p>
+                <p class="text-label-sm text-on-surface-variant mb-6">Coba kata kunci lain atau hapus filter kategori.</p>
+                <a href="{{ route('umkms.index') }}" class="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-label-md hover:bg-primary-dark transition-all shadow-sm active:scale-[0.98]">
+                    <span class="material-symbols-outlined text-[18px]">refresh</span>
+                    Lihat Semua UMKM
+                </a>
+            @else
+                <h3 class="font-display text-headline-md text-on-surface mb-2">Belum Ada UMKM Terdaftar</h3>
+                <p class="text-body-md text-on-surface-variant mb-2 max-w-sm">
+                    Daftar mitra UMKM desa akan segera hadir. Kami terus bekerja untuk mendigitalisasi para pengrajin lokal.
+                </p>
+                <p class="text-label-sm text-on-surface-variant mb-6">Kunjungi lagi nanti ya! 🙏</p>
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-label-md hover:bg-primary-dark transition-all shadow-sm active:scale-[0.98]">
+                    <span class="material-symbols-outlined text-[18px]">home</span>
+                    Kembali ke Beranda
+                </a>
+            @endif
         </div>
     @endif
 </div>

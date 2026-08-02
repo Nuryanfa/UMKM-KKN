@@ -68,7 +68,16 @@ class Product extends Model
 
     public function scopeSearch($query, string $keyword)
     {
-        return $query->where('nama_produk', 'like', "%{$keyword}%");
+        return $query->where(function ($q) use ($keyword) {
+            $q->where('nama_produk', 'like', "%{$keyword}%")
+              ->orWhere('deskripsi', 'like', "%{$keyword}%")
+              ->orWhereHas('umkm', function ($uq) use ($keyword) {
+                  $uq->where('nama_umkm', 'like', "%{$keyword}%");
+              })
+              ->orWhereHas('category', function ($cq) use ($keyword) {
+                  $cq->where('nama', 'like', "%{$keyword}%");
+              });
+        });
     }
 
     // ─── Helpers ─────────────────────────────────────────────────

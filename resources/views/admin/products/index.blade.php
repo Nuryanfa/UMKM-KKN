@@ -90,7 +90,19 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="py-8 px-6 text-center text-on-surface-variant">Belum ada data produk.</td>
+                    <td colspan="6" class="py-12 px-6">
+                        <div class="flex flex-col items-center text-center">
+                            <div class="w-16 h-16 bg-soft-beige rounded-full flex items-center justify-center mb-3 shadow-inner">
+                                <span class="material-symbols-outlined text-[32px] text-on-surface-variant">inventory_2</span>
+                            </div>
+                            <h3 class="font-display text-title-lg text-on-surface mb-1">Belum Ada Data Produk</h3>
+                            <p class="text-body-md text-on-surface-variant mb-4 max-w-xs">Tambahkan produk pertama agar muncul di katalog publik.</p>
+                            <a href="{{ route('admin.products.create') }}" class="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl font-semibold text-label-md hover:bg-primary-dark transition-all">
+                                <span class="material-symbols-outlined text-[16px]">add</span>
+                                Tambah Produk
+                            </a>
+                        </div>
+                    </td>
                 </tr>
                 @endforelse
             </tbody>

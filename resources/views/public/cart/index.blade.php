@@ -111,8 +111,18 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="py-8 px-6 text-center text-secondary">
-                                Keranjang belanja masih kosong. <a href="{{ route('products.index') }}" class="text-primary hover:underline">Mulai belanja</a>.
+                            <td colspan="5" class="py-16 px-6">
+                                <div class="flex flex-col items-center text-center">
+                                    <div class="w-20 h-20 bg-soft-beige rounded-full flex items-center justify-center mb-4">
+                                        <span class="material-symbols-outlined text-[40px] text-on-surface-variant">shopping_cart</span>
+                                    </div>
+                                    <h3 class="font-display text-title-lg text-on-surface mb-2">Keranjangmu masih kosong</h3>
+                                    <p class="text-body-md text-on-surface-variant mb-5 max-w-xs">Yuk dukung UMKM desa! Temukan produk lokal berkualitas yang menanti kamu.</p>
+                                    <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-semibold text-label-md hover:bg-primary-dark transition-all shadow-sm active:scale-[0.98]">
+                                        <span class="material-symbols-outlined text-[18px]">storefront</span>
+                                        Lihat Katalog Produk
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                         @endforelse
@@ -164,8 +174,18 @@
                     </div>
                 </div>
                 @empty
-                <div class="bg-white rounded-2xl border border-border-low-contrast shadow-soft p-6 text-center text-secondary">
-                    Keranjang belanja masih kosong. <br><a href="{{ route('products.index') }}" class="text-primary hover:underline mt-2 inline-block">Mulai belanja</a>
+                <div class="flex flex-col items-center justify-center py-16 px-6 text-center bg-white rounded-2xl border border-dashed border-border-low-contrast">
+                    <div class="w-20 h-20 bg-soft-beige rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+                        <span class="material-symbols-outlined text-[40px] text-on-surface-variant">shopping_cart</span>
+                    </div>
+                    <h3 class="font-display text-headline-md text-on-surface mb-2">Keranjangmu Masih Kosong</h3>
+                    <p class="text-body-md text-on-surface-variant mb-5 max-w-xs">
+                        Yuk dukung UMKM desa! Temukan produk lokal berkualitas yang menanti kamu.
+                    </p>
+                    <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-semibold text-label-md hover:bg-primary-dark transition-all shadow-sm active:scale-[0.98]">
+                        <span class="material-symbols-outlined text-[18px]">storefront</span>
+                        Lihat Katalog Produk
+                    </a>
                 </div>
                 @endforelse
             </div>

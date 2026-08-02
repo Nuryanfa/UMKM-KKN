@@ -26,19 +26,23 @@ class UmkmController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'nama_umkm'   => 'required|max:255',
-            'pemilik'     => 'required|max:255',
-            'deskripsi'   => 'required',
-            'telepon'     => 'nullable|max:20',
-            'whatsapp'    => 'required|max:20',
-            'alamat'      => 'required',
-            'maps_embed'  => 'nullable',
-            'status'      => 'required|in:aktif,nonaktif,menunggu',
-            'foto_umkm'   => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'category_id'      => 'required|exists:categories,id',
+            'nama_umkm'        => 'required|max:255',
+            'pemilik'          => 'required|max:255',
+            'deskripsi'        => 'required',
+            'kisah_usaha'      => 'nullable',
+            'telepon'          => 'nullable|max:20',
+            'whatsapp'         => 'required|max:20',
+            'alamat'           => 'required',
+            'maps_embed'       => 'nullable|url',
+            'status'           => 'required|in:aktif,nonaktif',
+            'foto_umkm'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'tahun_berdiri'    => 'nullable|digits:4|integer|min:1900|max:' . date('Y'),
+            'jam_operasional'  => 'nullable|max:100',
         ]);
 
-        $validated['slug'] = Str::slug($request->nama_umkm);
+        $validated['slug']        = Str::slug($request->nama_umkm);
+        $validated['is_verified'] = $request->boolean('is_verified');
 
         if ($request->hasFile('foto_umkm')) {
             $validated['foto_umkm'] = $request->file('foto_umkm')->store('umkm', 'public');
@@ -58,22 +62,25 @@ class UmkmController extends Controller
     public function update(Request $request, Umkm $umkm)
     {
         $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'nama_umkm'   => 'required|max:255',
-            'pemilik'     => 'required|max:255',
-            'deskripsi'   => 'required',
-            'telepon'     => 'nullable|max:20',
-            'whatsapp'    => 'required|max:20',
-            'alamat'      => 'required',
-            'maps_embed'  => 'nullable',
-            'status'      => 'required|in:aktif,nonaktif,menunggu',
-            'foto_umkm'   => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'category_id'      => 'required|exists:categories,id',
+            'nama_umkm'        => 'required|max:255',
+            'pemilik'          => 'required|max:255',
+            'deskripsi'        => 'required',
+            'kisah_usaha'      => 'nullable',
+            'telepon'          => 'nullable|max:20',
+            'whatsapp'         => 'required|max:20',
+            'alamat'           => 'required',
+            'maps_embed'       => 'nullable|url',
+            'status'           => 'required|in:aktif,nonaktif',
+            'foto_umkm'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'tahun_berdiri'    => 'nullable|digits:4|integer|min:1900|max:' . date('Y'),
+            'jam_operasional'  => 'nullable|max:100',
         ]);
 
-        $validated['slug'] = Str::slug($request->nama_umkm);
+        $validated['slug']        = Str::slug($request->nama_umkm);
+        $validated['is_verified'] = $request->boolean('is_verified');
 
         if ($request->hasFile('foto_umkm')) {
-            // Delete old photo
             if ($umkm->foto_umkm && Storage::disk('public')->exists($umkm->foto_umkm)) {
                 Storage::disk('public')->delete($umkm->foto_umkm);
             }

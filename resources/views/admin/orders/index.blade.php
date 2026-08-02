@@ -9,15 +9,36 @@
 <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-stack-lg gap-4">
     <h3 class="font-headline-md text-headline-md text-on-background">Daftar Pesanan</h3>
     <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-        <!-- Status Filter (UI Placeholder) -->
-        <div class="relative">
-            <select class="appearance-none bg-white border border-border-low-contrast rounded-lg pl-4 pr-10 py-2.5 font-label-md text-label-md text-on-background shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer w-full sm:w-48">
-                <option value="semua">Semua Status</option>
-                <option value="baru">Baru</option>
-                <option value="diproses">Diproses</option>
-                <option value="selesai">Selesai</option>
-            </select>
-            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+        <!-- Status Filter (Custom Alpine Dropdown) -->
+        <div x-data="{ 
+                open: false, 
+                selected: 'Semua Status',
+                options: [
+                    { value: 'semua', label: 'Semua Status' },
+                    { value: 'baru', label: 'Baru' },
+                    { value: 'diproses', label: 'Diproses' },
+                    { value: 'selesai', label: 'Selesai' }
+                ],
+                select(option) {
+                    this.selected = option.label;
+                    this.open = false;
+                    // In real app, trigger filter navigation here
+                }
+            }" 
+            class="relative w-full sm:w-48 z-20">
+            <button @click="open = !open" @click.away="open = false" type="button" class="flex items-center justify-between w-full bg-white border border-border-low-contrast rounded-lg px-4 py-2.5 font-label-md text-label-md text-on-background shadow-sm hover:border-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">
+                <span x-text="selected">Semua Status</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-[20px] transition-transform duration-200" :class="open ? 'rotate-180' : ''">expand_more</span>
+            </button>
+            
+            <div x-show="open" x-transition.opacity.duration.200ms style="display: none;" class="absolute left-0 mt-2 w-full bg-white border border-border-low-contrast rounded-lg shadow-level-2 overflow-hidden py-1">
+                <template x-for="option in options" :key="option.value">
+                    <button @click="select(option)" type="button" class="w-full text-left px-4 py-2 font-label-md text-label-md hover:bg-soft-beige transition-colors flex items-center justify-between" :class="selected === option.label ? 'text-primary bg-primary-container/10' : 'text-on-background'">
+                        <span x-text="option.label"></span>
+                        <span x-show="selected === option.label" class="material-symbols-outlined text-[18px]">check</span>
+                    </button>
+                </template>
+            </div>
         </div>
     </div>
 </div>
@@ -87,7 +108,15 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="py-8 px-6 text-center text-on-surface-variant">Belum ada data pesanan.</td>
+                    <td colspan="8" class="py-12 px-6">
+                        <div class="flex flex-col items-center text-center">
+                            <div class="w-16 h-16 bg-soft-beige rounded-full flex items-center justify-center mb-3 shadow-inner">
+                                <span class="material-symbols-outlined text-[32px] text-on-surface-variant">receipt_long</span>
+                            </div>
+                            <h3 class="font-display text-title-lg text-on-surface mb-1">Belum Ada Pesanan</h3>
+                            <p class="text-body-md text-on-surface-variant max-w-xs">Pesanan dari pelanggan akan muncul di sini setelah mereka melakukan checkout.</p>
+                        </div>
+                    </td>
                 </tr>
                 @endforelse
             </tbody>

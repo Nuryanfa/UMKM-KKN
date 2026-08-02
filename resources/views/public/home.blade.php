@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="relative h-screen min-h-[600px] flex items-center justify-center pt-20 overflow-hidden">
+<section class="relative min-h-[100dvh] md:min-h-[600px] flex items-center justify-center pt-20 overflow-hidden">
     <div class="absolute inset-0 bg-cover bg-center bg-no-repeat w-full h-full" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCpq2mRrb-Aq3HxovIRENxj2Rxj9hRefcdETgKzj10YLFx43NrdQQ7-1Us_8ptGjzlaq7sME-oy1F8yKoynriY6YaMDh93iwLJ4qkLAWpWX6AjuYJOptaz30Sw_cUoWqHa38JkXynuupk2zx3EUqMOSXjglvvUNsjo3Ccr0MP7CuVHj92JRkLebWjZmgeoxhUJwM7vPVbou_fYN3TH6hr4Ytl7aSDOxoJA68q28pB0QiarnUVsNUUxy')"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
     
@@ -60,9 +60,9 @@
         <p class="text-body-md font-body-md text-secondary max-w-2xl mx-auto">Temukan beragam karya otentik dan hasil bumi berkualitas dari Desa Rancamanyar.</p>
     </div>
     
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 p-4">
+    <div class="flex overflow-x-auto snap-x sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 scrollbar-hide -mx-margin-mobile px-margin-mobile md:mx-0 md:px-0">
         <!-- Kerajinan -->
-        <a class="group block relative h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100" href="{{ route('products.index', ['category' => 'kerajinan']) }}">
+        <a class="flex-shrink-0 w-[75vw] sm:w-auto snap-start group block relative isolate h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100" href="{{ route('products.index', ['category' => 'kerajinan']) }}">
             <img alt="Kerajinan" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA13hiR8siZh5ULx2CS-Zi3wzFETgH5z5aLQDH1bVOg82vvyFx5UxHC93znKQY8g62KT7jVElTx-BNEyciW6h6bS99AVWVAmtYFLZi829JEE5_BWrROXv0in4s4eatnIuV7IWaoG3XXjkLh1lSebmWcYU-quBU1j-wxaWIXDDd4a6CQz216RHcO_fX56S3-qazzZvMWiDS-I5nSYSvf1KdxfGtSFRSuBkDpsuhgRzgQxI2TDNfpvmBC">
             <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
             <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
@@ -75,7 +75,7 @@
         </a>
         
         <!-- Pangan -->
-        <a class="group block relative h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200" href="{{ route('products.index', ['category' => 'pangan']) }}">
+        <a class="flex-shrink-0 w-[75vw] sm:w-auto snap-start group block relative isolate h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200" href="{{ route('products.index', ['category' => 'pangan']) }}">
             <img alt="Pangan" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYAWKXN1XKe0pYMR7wSakARqJ_WwNxzPhMZiikrNHEtp58H1V1J6j4Z3Jr4YLht_dvTMxsL_ZUquKW4nh2Nl4Cl6gEe_YxJQEIajOS1nqyKEJoZXl8eF22cy7OtstaTs4VoeRf1hWRul08skmP0dROnoUqXclTVz8w1UQ7rULa9GdBpAKxr1acL-pLG53VeT7_qR6O1R3H7rAfFLDePCvuehalvmWZcW_YJzeYRNPWYALypg3471dX">
             <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
             <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
@@ -88,7 +88,7 @@
         </a>
         
         <!-- Tekstil -->
-        <a class="group block relative h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="300" href="{{ route('products.index', ['category' => 'tekstil']) }}">
+        <a class="flex-shrink-0 w-[75vw] sm:w-auto snap-start group block relative isolate h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="300" href="{{ route('products.index', ['category' => 'tekstil']) }}">
             <img alt="Tekstil" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSjZkLYXnEpS3AHEmGIczck_5lO8eI44KKK7ZVrTJf2N2AxGDAy_19PQzjGpluDMsvD_QweQLFbX67ulTfPgrt__JqyU13FbuvFyGOPCDEKJaebcf1wBFg_XFU9DTrMxPLJO1XuxmLJvXrsCV4Ae_hFxhymghbm0IHpSV4AFHqbZQqJafjbw5WCDlxZeV1h_Il4hz7FmMbFvtW7H4MrCBxEoX3ZNRNaD8z3rLBzv9hgZOapDqyK3GT">
             <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
             <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
@@ -101,7 +101,7 @@
         </a>
         
         <!-- Hasil Bumi -->
-        <a class="group block relative h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="400" href="{{ route('products.index', ['category' => 'hasil-bumi']) }}">
+        <a class="flex-shrink-0 w-[75vw] sm:w-auto snap-start group block relative isolate h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="400" href="{{ route('products.index', ['category' => 'hasil-bumi']) }}">
             <img alt="Hasil Bumi" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKjmf-GpyZdEApvNG8x_FZewHpr3KZT-5TCBc3lk-7t6_4-rYhe2P5VzYR6WXWssF4UtkzsZO6vkwBPrtXPI7bvp2cSZyclGak5ncTz7hIqsKIu9QQTuszORMbbOdRiudWhbYrfS5KBpEFWh3jI6PKL7W-4rANGfkGIgDTwKQ9Ov4GE3EXzrA6M6765dy_v170wxxK8GR8mFCm6raTvOAfoi-7_6Edb5INW8DcOOiB_21UTViYjAiz">
             <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
             <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
@@ -112,6 +112,76 @@
                 <p class="text-label-sm font-label-sm text-white/80">Segar dari Kebun</p>
             </div>
         </a>
+    </div>
+</section>
+
+<!-- Seasonal Campaign / Produk Unggulan -->
+<section class="py-section-gap bg-soft-beige relative overflow-hidden" id="produk-unggulan">
+    <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop relative z-10">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+            <div data-aos="fade-right">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-tertiary-fixed text-primary rounded-full mb-3 shadow-sm border border-border-low-contrast">
+                    <span class="material-symbols-outlined text-[16px]">local_fire_department</span>
+                    <span class="text-label-sm font-bold tracking-wide uppercase">Spesial Bulan Ini</span>
+                </div>
+                <h2 class="text-headline-lg font-headline-lg text-on-background">Karya Unggulan Desa</h2>
+            </div>
+            <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 text-primary hover:text-primary-dark font-label-md transition-colors" data-aos="fade-left">
+                Lihat Semua
+                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </a>
+        </div>
+
+        @if(isset($featuredProducts) && $featuredProducts->count() > 0)
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-gutter">
+            @php $delay = 0; @endphp
+            @foreach($featuredProducts as $product)
+            <article class="bg-white rounded-2xl overflow-hidden border border-border-low-contrast shadow-soft hover:shadow-soft-hover transform transition-all duration-300 hover:-translate-y-1 group flex flex-col" data-aos="fade-up" data-aos-delay="{{ $delay }}">
+                <a href="{{ route('products.show', $product->slug) }}" class="block">
+                    <div class="relative w-full aspect-square overflow-hidden bg-soft-beige img-skeleton isolate" x-data="{ loaded: false }">
+                        <img 
+                            alt="{{ $product->nama_produk }}" 
+                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+                            src="{{ $product->getFotoUrl() }}"
+                            x-on:load="loaded = true"
+                            x-bind:class="loaded ? 'opacity-100' : 'opacity-0'"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        @if($product->category)
+                        <div class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full text-[10px] font-bold text-primary shadow-sm border border-border-low-contrast">
+                            {{ $product->category->nama }}
+                        </div>
+                        @endif
+                    </div>
+                </a>
+                <div class="p-4 flex-grow flex flex-col justify-between bg-white">
+                    <div>
+                        <a href="{{ route('products.show', $product->slug) }}" class="hover:text-primary transition-colors">
+                            <h3 class="text-title-lg font-title-lg text-on-background line-clamp-2 mb-1 group-hover:text-primary transition-colors">{{ $product->nama_produk }}</h3>
+                        </a>
+                        @if($product->umkm)
+                            <p class="text-label-sm text-on-surface-variant mb-1 truncate">{{ $product->umkm->nama_umkm }}</p>
+                        @endif
+                    </div>
+                    <div class="flex items-center justify-between mt-2 gap-2">
+                        <p class="text-headline-md font-headline-md text-primary">Rp {{ number_format($product->harga, 0, ',', '.') }}</p>
+                        <button
+                            onclick="quickAddToCart({{ $product->id }}, this)"
+                            title="Tambah ke Keranjang"
+                            class="w-9 h-9 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary-dark transition-all shadow-sm active:scale-[0.90] shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">add</span>
+                        </button>
+                    </div>
+                </div>
+            </article>
+            @php $delay += 50; @endphp
+            @endforeach
+        </div>
+        @else
+        <div class="text-center py-12 bg-white rounded-2xl border border-dashed border-border-low-contrast">
+            <p class="text-body-md text-secondary">Belum ada produk unggulan saat ini.</p>
+        </div>
+        @endif
     </div>
 </section>
 
@@ -182,5 +252,62 @@
     }, { threshold: 0.5 });
 
     document.querySelectorAll('.count-up').forEach(el => observer.observe(el));
+</script>
+
+<script>
+/**
+ * Quick Add to Cart
+ */
+async function quickAddToCart(productId, btn) {
+    const icon = btn.querySelector('.material-symbols-outlined');
+    const original = icon.textContent;
+    btn.disabled = true;
+    icon.textContent = 'hourglass_empty';
+
+    try {
+        const response = await fetch('{{ route("cart.add") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ product_id: productId, quantity: 1 })
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'success') {
+            icon.textContent = 'check';
+            btn.classList.replace('bg-primary', 'bg-success');
+            showCartToast('✓ Ditambahkan ke keranjang!');
+            setTimeout(() => {
+                icon.textContent = original;
+                btn.classList.replace('bg-success', 'bg-primary');
+                btn.disabled = false;
+            }, 1800);
+        } else if (data.status === 'conflict') {
+            icon.textContent = original;
+            btn.disabled = false;
+            showCartToast('Keranjang berisi produk dari UMKM lain. Lihat detail produk untuk mengganti.');
+        } else {
+            icon.textContent = original;
+            btn.disabled = false;
+            showCartToast((data.message || 'Gagal menambahkan.'), true);
+        }
+    } catch (e) {
+        icon.textContent = original;
+        btn.disabled = false;
+        showCartToast('Koneksi bermasalah.', true);
+    }
+}
+
+function showCartToast(msg, isError = false) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.className = `fixed bottom-24 right-6 text-white text-label-md px-5 py-3 rounded-full shadow-xl z-50 transition-all ${isError ? 'bg-error' : 'bg-on-surface'}`;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2500);
+}
 </script>
 @endpush

@@ -21,18 +21,23 @@ class Umkm extends Model
         'slug',
         'pemilik',
         'deskripsi',
+        'kisah_usaha',
         'telepon',
         'whatsapp',
         'alamat',
         'foto_umkm',
         'maps_embed',
         'status',
+        'is_verified',
+        'tahun_berdiri',
+        'jam_operasional',
     ];
 
     protected function casts(): array
     {
         return [
-            'status' => 'string',
+            'status'      => 'string',
+            'is_verified' => 'boolean',
         ];
     }
 
@@ -71,6 +76,15 @@ class Umkm extends Model
     }
 
     /**
+     * Generate URL QR Code untuk profil UMKM ini (menggunakan api.qrserver.com gratis).
+     */
+    public function getQrCodeUrl(): string
+    {
+        $url = urlencode(route('umkms.show', $this->slug));
+        return "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={$url}&format=png&color=1F4D2C&bgcolor=FFFFFF";
+    }
+
+    /**
      * Return foto UMKM atau placeholder jika tidak ada.
      */
     public function getFotoUrl(): string
@@ -78,11 +92,10 @@ class Umkm extends Model
         if ($this->foto_umkm && file_exists(storage_path("app/public/{$this->foto_umkm}"))) {
             return asset("storage/{$this->foto_umkm}");
         }
-        // Real UMKM/market photos from Unsplash
         $umkmImages = [
-            'https://images.unsplash.com/photo-1604999333679-b86d54738315?w=800&h=500&fit=crop&q=80', // People
-            'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&h=500&fit=crop&q=80', // Market stall
-            'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop&q=80', // Vendor
+            'https://images.unsplash.com/photo-1604999333679-b86d54738315?w=800&h=500&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&h=500&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop&q=80',
         ];
         return $umkmImages[$this->id % count($umkmImages)];
     }

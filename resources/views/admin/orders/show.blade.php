@@ -111,14 +111,14 @@
                 @csrf
                 @method('PATCH')
                 
-                <div>
-                    <label class="block text-label-sm font-bold text-on-surface mb-2">Status Pesanan</label>
-                    <select name="status" class="w-full bg-soft-beige border-none rounded-lg py-2.5 px-4 focus:ring-2 focus:ring-primary text-body-md text-on-surface">
+                <div class="relative">
+                    <select name="status" class="w-full bg-soft-beige border border-border-low-contrast rounded-lg py-2.5 pl-4 pr-10 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none text-body-md text-on-surface appearance-none cursor-pointer transition-all">
                         <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
                         <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Diproses (Konfirmasi)</option>
                         <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Selesai (Dikirim/Diterima)</option>
                         <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
                     </select>
+                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
                 </div>
                 
                 <button type="submit" class="w-full bg-primary text-white py-2.5 px-4 rounded-lg font-bold text-label-md hover:bg-surface-tint transition-colors">

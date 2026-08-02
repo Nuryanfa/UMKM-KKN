@@ -17,9 +17,10 @@ class DashboardController extends Controller
 
     public function index()
     {
-        $stats = $this->dashboardService->getDashboardStats();
+        $stats        = $this->dashboardService->getDashboardStats();
         $recentOrders = $this->dashboardService->getRecentOrders();
+        $insights     = $this->dashboardService->getActionableInsights();
 
-        return view('admin.dashboard', compact('stats', 'recentOrders'));
+        return view('admin.dashboard', compact('stats', 'recentOrders', 'insights'));
     }
 }

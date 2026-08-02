@@ -109,6 +109,8 @@
             }
         }
     </script>
+    <!-- Alpine.js for interactive UI components -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -122,13 +124,39 @@
         .shadow-level-2 {
             box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.08);
         }
+        /* Mobile sidebar slide-in */
+        @media (max-width: 767px) {
+            #admin-sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+            }
+            #admin-sidebar.open {
+                transform: translateX(0);
+            }
+            #sidebar-overlay {
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.3s ease-in-out;
+            }
+            #sidebar-overlay.open {
+                opacity: 1;
+                pointer-events: auto;
+            }
+        }
     </style>
 </head>
-<body class="bg-background text-on-background font-body-md antialiased overflow-x-hidden">
+<body class="bg-background text-on-background font-body-md antialiased relative">
     
+    <!-- Sidebar Overlay (mobile only) -->
+    <div id="sidebar-overlay" class="md:hidden fixed inset-0 bg-black/50 z-40"></div>
+
     <!-- SideNavBar -->
-    <aside class="h-screen w-64 fixed left-0 top-0 border-r border-border-low-contrast dark:border-outline-variant shadow-sm dark:shadow-none flex flex-col py-6 px-4 bg-white dark:bg-inverse-surface z-50">
+    <aside id="admin-sidebar" class="h-screen w-64 fixed left-0 top-0 border-r border-border-low-contrast dark:border-outline-variant shadow-sm dark:shadow-none flex flex-col py-6 px-4 bg-white dark:bg-inverse-surface z-50 overflow-y-auto">
         <div class="mb-8 px-4 flex flex-col items-center">
+            <!-- Close button (mobile only) -->
+            <button id="sidebar-close-btn" class="md:hidden absolute top-4 right-4 p-1 rounded-lg text-secondary hover:bg-soft-beige transition-colors" aria-label="Tutup menu">
+                <span class="material-symbols-outlined">close</span>
+            </button>
             <h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-inverse-primary text-center">{{ setting('nama_desa', 'Desa Mandiri') }}</h1>
             <p class="font-label-md text-label-md text-secondary mt-1">Admin Panel</p>
         </div>
@@ -210,23 +238,29 @@
     </aside>
 
     <!-- Main Content Area Wrapper -->
-    <div class="ml-64 flex flex-col min-h-screen">
+    <div class="md:ml-64 flex flex-col min-h-screen">
         
         <!-- TopAppBar -->
-        <header class="fixed top-0 right-0 left-64 h-16 bg-surface-bright dark:bg-surface-dim border-b border-border-low-contrast dark:border-outline-variant flex justify-between items-center px-8 z-40">
-            <div class="flex flex-col">
-                <div class="flex items-center text-secondary font-label-sm text-label-sm mb-1">
-                    <span class="">Admin</span>
-                    <span class="material-symbols-outlined text-[14px] mx-1">chevron_right</span>
-                    <span class="text-primary font-semibold">@yield('page_title', 'Dashboard')</span>
+        <header class="fixed top-0 right-0 left-0 md:left-64 h-16 bg-surface-bright dark:bg-surface-dim border-b border-border-low-contrast dark:border-outline-variant flex justify-between items-center px-4 md:px-8 z-30">
+            <div class="flex items-center gap-3">
+                <!-- Mobile Hamburger -->
+                <button id="admin-hamburger-btn" class="md:hidden p-2 -ml-1 rounded-lg text-secondary hover:bg-soft-beige transition-colors" aria-label="Menu">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <div class="flex flex-col">
+                    <div class="flex items-center text-secondary font-label-sm text-label-sm mb-1">
+                        <span class="">Admin</span>
+                        <span class="material-symbols-outlined text-[14px] mx-1">chevron_right</span>
+                        <span class="text-primary font-semibold">@yield('page_title', 'Dashboard')</span>
+                    </div>
+                    <h2 class="font-title-lg text-title-lg text-on-surface hidden sm:block">@yield('header_title', 'Ringkasan Dashboard')</h2>
                 </div>
-                <h2 class="font-title-lg text-title-lg text-on-surface">@yield('header_title', 'Ringkasan Dashboard')</h2>
             </div>
             
-            <div class="flex items-center space-x-6 text-primary dark:text-inverse-primary">
+            <div class="flex items-center space-x-4 md:space-x-6 text-primary dark:text-inverse-primary">
                 <a href="{{ url('/') }}" target="_blank" class="hover:text-primary dark:hover:text-inverse-primary transition-colors opacity-80 hover:opacity-100 flex items-center" title="Lihat Website">
                     <span class="material-symbols-outlined mr-1">language</span>
-                    <span class="font-label-sm text-label-sm">Lihat Web</span>
+                    <span class="font-label-sm text-label-sm hidden sm:inline">Lihat Web</span>
                 </a>
                 <button class="hover:text-primary dark:hover:text-inverse-primary transition-colors opacity-80 hover:opacity-100 relative">
                     <span class="material-symbols-outlined">notifications</span>
@@ -239,7 +273,7 @@
         </header>
 
         <!-- Main Content Canvas -->
-        <main class="flex-1 mt-16 p-margin-desktop bg-surface-cream">
+        <main class="flex-1 mt-16 p-4 md:p-margin-desktop bg-surface-cream">
             
             @if(session('success'))
             <div class="mb-4 bg-on-primary-container text-success p-4 rounded-lg flex items-center shadow-sm">
@@ -260,5 +294,29 @@
         </main>
         
     </div>
+
+    <script>
+        // Admin Sidebar Mobile Toggle
+        const adminSidebar = document.getElementById('admin-sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const hamburgerBtn = document.getElementById('admin-hamburger-btn');
+        const closeBtn = document.getElementById('sidebar-close-btn');
+
+        function openSidebar() {
+            adminSidebar.classList.add('open');
+            sidebarOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSidebar() {
+            adminSidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        if (hamburgerBtn) hamburgerBtn.addEventListener('click', openSidebar);
+        if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+        if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+    </script>
 </body>
 </html>

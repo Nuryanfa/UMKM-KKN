@@ -17,3 +17,15 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# AI Planning & Docs
+AGENT.md
+BACKLOG.md
+SDD.md
+TEST_PLAN.md
+DEPLOYMENT.md
+konteks_proyek.md
+# Config files
+.env
+.env.backup
+.env.production

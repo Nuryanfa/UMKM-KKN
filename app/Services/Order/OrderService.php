@@ -26,7 +26,7 @@ class OrderService
             'order_code' => $orderCode,
             'session_id' => $sessionId,
             'name' => $buyerData['nama_pembeli'],
-            'phone' => $buyerData['telepon'],
+            'whatsapp' => $buyerData['telepon'],
             'address' => $buyerData['alamat'],
             'notes' => $buyerData['catatan'] ?? null,
             'subtotal' => $subtotal,

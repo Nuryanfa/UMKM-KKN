@@ -38,6 +38,7 @@ class KatalogController extends Controller
     public function show(string $slug)
     {
         $product = Product::with(['umkm', 'category', 'images'])
+            ->active()
             ->where('slug', $slug)
             ->firstOrFail();
 

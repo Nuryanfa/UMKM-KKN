@@ -1,0 +1,7 @@
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(artisan|composer\.json|package\.json|webpack\.mix\.js|server\.php)$">
+    Require all denied
+</FilesMatch>

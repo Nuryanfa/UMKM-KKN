@@ -27,27 +27,6 @@
     <div class="flex flex-col lg:flex-row gap-gutter">
         <!-- Cart Items (Left Column) -->
         <div class="w-full lg:w-2/3">
-            @php
-                // Dummy cart data for frontend integration
-                $cartItems = [
-                    [
-                        'id' => 1,
-                        'name' => 'Biji Vanili Organik Super',
-                        'price' => 150000,
-                        'qty' => 1,
-                        'img' => 'https://lh3.googleusercontent.com/aida/AP1WRLui99q2BC1UgouNVha59g314OITWoGxcsjevL8cVr_pRSRlxushGNVeqLOsADFma5CZf91QtWN94E9i8UH4jVFuEaP4lPPwfDaHCVsaWGH_4Ov0LBbS316vB_AkuwqriT4ews1F6ONvrLIXnll72SVTgOBg3My0gHceKIx0bXvhykuCBiTGvuuMbSOBpca58FQI0Zb3AESZX2eY2Sdon4tI8SEenwJ30SGyZkyKmrjajX5-IskGDl97InY'
-                    ],
-                    [
-                        'id' => 2,
-                        'name' => 'Keranjang Anyaman Bambu',
-                        'price' => 85000,
-                        'qty' => 2,
-                        'img' => 'https://lh3.googleusercontent.com/aida/AP1WRLtTXCgzZjZgdlYY4NtUPgx2qgfWVI8y_GvxwXLq2fKruJllEIlmcDYMJkrcM3y77_hkcntqLGzhT846ikRFHHDkGBJukk6VLVYIfLQFuLHwbn9ms0pkiEDb3K3wAk9juWIqeZjjTYJ8A_HyN_y_D8B_BgEOCoXQu42yTcTET9wmjKMX9siI9z6v8u-IOe1Xy6p6S4SQuAi24oi-_uBsyGUnVfwLiKCqJhlxy4aczPpK4oY57FXazQKuig'
-                    ]
-                ];
-                $subtotal = 320000;
-            @endphp
-
             <!-- Desktop Table View -->
             <div class="hidden md:block bg-white rounded-2xl border border-border-low-contrast shadow-soft overflow-hidden">
                 <table class="w-full text-left border-collapse">
@@ -61,16 +40,22 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($cartItems as $item)
+                        @forelse($cart as $item)
                         <tr class="border-b border-border-low-contrast group hover:bg-surface-container-low transition-colors">
                             <td class="py-6 px-6">
                                 <div class="flex items-center gap-4">
                                     <div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-dim">
-                                        <img class="w-full h-full object-cover" src="{{ $item['img'] }}">
+                                        @if(isset($item['image']) && $item['image'])
+                                            <img class="w-full h-full object-cover" src="{{ asset('storage/' . $item['image']) }}">
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center text-secondary">
+                                                <span class="material-symbols-outlined text-[32px]">image</span>
+                                            </div>
+                                        @endif
                                     </div>
                                     <div>
                                         <h3 class="font-title-lg text-title-lg text-on-surface mb-1">{{ $item['name'] }}</h3>
-                                        <p class="font-label-sm text-label-sm text-secondary">Dari {{ setting('nama_desa', 'Desa Mandiri') }}</p>
+                                        <p class="font-label-sm text-label-sm text-secondary">Dari {{ $item['umkm_name'] ?? setting('nama_desa', 'Desa Mandiri') }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -82,27 +67,27 @@
                                     <div class="inline-flex items-center bg-soft-beige rounded-full border border-border-low-contrast p-1">
                                         <form action="{{ route('cart.update') }}" method="POST">
                                             @csrf
-                                            <input type="hidden" name="id" value="{{ $item['id'] }}">
-                                            <input type="hidden" name="qty" value="{{ $item['qty'] - 1 }}">
+                                            <input type="hidden" name="product_id" value="{{ $item['id'] }}">
+                                            <input type="hidden" name="quantity" value="{{ $item['quantity'] - 1 }}">
                                             <button type="submit" class="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary transition-colors rounded-full hover:bg-white"><span class="material-symbols-outlined text-sm">remove</span></button>
                                         </form>
-                                        <span class="w-8 text-center font-label-md text-label-md text-on-surface">{{ $item['qty'] }}</span>
+                                        <span class="w-8 text-center font-label-md text-label-md text-on-surface">{{ $item['quantity'] }}</span>
                                         <form action="{{ route('cart.update') }}" method="POST">
                                             @csrf
-                                            <input type="hidden" name="id" value="{{ $item['id'] }}">
-                                            <input type="hidden" name="qty" value="{{ $item['qty'] + 1 }}">
+                                            <input type="hidden" name="product_id" value="{{ $item['id'] }}">
+                                            <input type="hidden" name="quantity" value="{{ $item['quantity'] + 1 }}">
                                             <button type="submit" class="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary transition-colors rounded-full hover:bg-white"><span class="material-symbols-outlined text-sm">add</span></button>
                                         </form>
                                     </div>
                                 </div>
                             </td>
                             <td class="py-6 px-6 font-title-lg text-title-lg text-primary text-right">
-                                Rp {{ number_format($item['price'] * $item['qty'], 0, ',', '.') }}
+                                Rp {{ number_format($item['price'] * $item['quantity'], 0, ',', '.') }}
                             </td>
                             <td class="py-6 px-6 text-center">
                                 <form action="{{ route('cart.remove') }}" method="POST">
                                     @csrf
-                                    <input type="hidden" name="id" value="{{ $item['id'] }}">
+                                    <input type="hidden" name="product_id" value="{{ $item['id'] }}">
                                     <button type="submit" aria-label="Hapus item" class="text-secondary hover:text-error transition-colors p-2 rounded-full hover:bg-error-container">
                                         <span class="material-symbols-outlined">delete</span>
                                     </button>
@@ -132,11 +117,17 @@
 
             <!-- Mobile Card Stack View -->
             <div class="md:hidden space-y-4">
-                @forelse($cartItems as $item)
+                @forelse($cart as $item)
                 <div class="bg-white rounded-2xl border border-border-low-contrast shadow-soft p-4">
                     <div class="flex gap-4 mb-4">
                         <div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-dim">
-                            <img class="w-full h-full object-cover" src="{{ $item['img'] }}">
+                            @if(isset($item['image']) && $item['image'])
+                                <img class="w-full h-full object-cover" src="{{ asset('storage/' . $item['image']) }}">
+                            @else
+                                <div class="w-full h-full flex items-center justify-center text-secondary">
+                                    <span class="material-symbols-outlined text-[32px]">image</span>
+                                </div>
+                            @endif
                         </div>
                         <div class="flex-grow">
                             <div class="flex justify-between items-start">
@@ -146,7 +137,7 @@
                                 </div>
                                 <form action="{{ route('cart.remove') }}" method="POST">
                                     @csrf
-                                    <input type="hidden" name="id" value="{{ $item['id'] }}">
+                                    <input type="hidden" name="product_id" value="{{ $item['id'] }}">
                                     <button type="submit" aria-label="Hapus item" class="text-secondary hover:text-error transition-colors p-1">
                                         <span class="material-symbols-outlined text-[20px]">delete</span>
                                     </button>
@@ -158,19 +149,19 @@
                         <div class="inline-flex items-center bg-soft-beige rounded-full border border-border-low-contrast p-1">
                             <form action="{{ route('cart.update') }}" method="POST" class="inline">
                                 @csrf
-                                <input type="hidden" name="id" value="{{ $item['id'] }}">
-                                <input type="hidden" name="qty" value="{{ $item['qty'] - 1 }}">
+                                <input type="hidden" name="product_id" value="{{ $item['id'] }}">
+                                <input type="hidden" name="quantity" value="{{ $item['quantity'] - 1 }}">
                                 <button type="submit" class="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary transition-colors rounded-full hover:bg-white"><span class="material-symbols-outlined text-sm">remove</span></button>
                             </form>
-                            <span class="w-8 text-center font-label-md text-label-md text-on-surface">{{ $item['qty'] }}</span>
+                            <span class="w-8 text-center font-label-md text-label-md text-on-surface">{{ $item['quantity'] }}</span>
                             <form action="{{ route('cart.update') }}" method="POST" class="inline">
                                 @csrf
-                                <input type="hidden" name="id" value="{{ $item['id'] }}">
-                                <input type="hidden" name="qty" value="{{ $item['qty'] + 1 }}">
+                                <input type="hidden" name="product_id" value="{{ $item['id'] }}">
+                                <input type="hidden" name="quantity" value="{{ $item['quantity'] + 1 }}">
                                 <button type="submit" class="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary transition-colors rounded-full hover:bg-white"><span class="material-symbols-outlined text-sm">add</span></button>
                             </form>
                         </div>
-                        <span class="font-title-lg text-title-lg text-primary">Rp {{ number_format($item['price'] * $item['qty'], 0, ',', '.') }}</span>
+                        <span class="font-title-lg text-title-lg text-primary">Rp {{ number_format($item['price'] * $item['quantity'], 0, ',', '.') }}</span>
                     </div>
                 </div>
                 @empty
@@ -197,7 +188,7 @@
                 <h2 class="font-headline-md text-headline-md text-on-surface mb-6 border-b border-border-low-contrast pb-4">Ringkasan Pesanan</h2>
                 <div class="space-y-4 mb-6 font-body-md text-body-md">
                     <div class="flex justify-between text-secondary">
-                        <span>Subtotal ({{ collect($cartItems)->sum('qty') }} Barang)</span>
+                        <span>Subtotal ({{ collect($cart)->sum('quantity') }} Barang)</span>
                         <span class="text-on-surface">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex items-start gap-2 text-secondary bg-soft-beige p-3 rounded-lg">

@@ -31,7 +31,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => ['required', Password::defaults()],
+            'password' => ['required', Password::min(8)->letters()->numbers()],
             'role' => 'required|in:admin', // Expand later if needed
             'is_active' => 'boolean',
         ]);
@@ -54,7 +54,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
-            'password' => ['nullable', Password::defaults()],
+            'password' => ['nullable', Password::min(8)->letters()->numbers()],
             'role' => 'required|in:admin',
             'is_active' => 'boolean',
         ]);

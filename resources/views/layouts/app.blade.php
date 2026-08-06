@@ -174,15 +174,15 @@
                     <h3 class="text-title-lg md:text-headline-md font-headline-md text-on-background mb-1 md:mb-2">Dapatkan Kabar Terbaru</h3>
                     <p class="text-label-sm md:text-body-md font-body-md text-secondary">Cerita dari desa, produk baru, dan penawaran spesial.</p>
                 </div>
-                <form class="flex w-full md:w-auto gap-2">
-                    <input class="flex-1 md:w-64 px-4 py-2.5 md:py-3 rounded-full border border-border-low-contrast focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-sm md:text-base" placeholder="Alamat email Anda" required type="email">
-                    <button class="px-4 md:px-6 py-2.5 md:py-3 bg-primary text-white rounded-full font-label-md text-label-sm md:text-label-md hover:bg-surface-tint transition-all whitespace-nowrap" type="submit">Berlangganan</button>
+                <form class="flex flex-col sm:flex-row w-full md:w-auto gap-3 sm:gap-2 mt-4 md:mt-0">
+                    <input class="flex-1 md:w-64 px-4 py-3 rounded-full border border-border-low-contrast focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-base" placeholder="Alamat email Anda" required type="email">
+                    <button class="px-6 py-3 bg-primary text-white rounded-full font-label-md text-label-md hover:bg-surface-tint transition-all whitespace-nowrap w-full sm:w-auto" type="submit">Berlangganan</button>
                 </form>
             </div>
         </div>
 
         <!-- Layer 2: Main Footer -->
-        <div class="bg-primary text-white pt-28 md:pt-32 pb-16 relative overflow-hidden border-t-4 border-tertiary-fixed">
+        <div class="bg-primary text-white pt-44 md:pt-32 pb-16 relative overflow-hidden border-t-4 border-tertiary-fixed">
             <div class="absolute inset-0 opacity-5" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'#ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
             <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto relative z-10">
                 <div class="col-span-1 md:col-span-4">

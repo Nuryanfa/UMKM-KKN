@@ -80,10 +80,10 @@ class CartController extends Controller
         $result = $this->cartService->updateItem($request->product_id, $request->quantity);
         
         if ($result['status'] === 'success') {
-            return response()->json($result);
+            return redirect()->back()->with('success', $result['message']);
         }
         
-        return response()->json($result, 404);
+        return redirect()->back()->with('error', $result['message']);
     }
 
     /**

@@ -223,10 +223,12 @@ async function quickAddToCart(productId, btn) {
                 btn.disabled = false;
             }, 1800);
         } else if (data.status === 'conflict') {
-            // Tampilkan toast dan arahkan ke keranjang untuk konfirmasi
             icon.textContent = original;
             btn.disabled = false;
-            showCartToast('Keranjang berisi produk dari UMKM lain. Lihat detail produk untuk mengganti.');
+            
+            if (confirm(`Keranjang Anda berisi produk dari UMKM ${data.current_umkm}. Ingin mengosongkan keranjang dan menggantinya dengan produk dari UMKM ${data.new_umkm}?`)) {
+                replaceCart(productId, 1, btn, icon, original);
+            }
         } else {
             icon.textContent = original;
             btn.disabled = false;
@@ -239,10 +241,46 @@ async function quickAddToCart(productId, btn) {
     }
 }
 
+async function replaceCart(productId, quantity, btn, icon, original) {
+    icon.textContent = 'hourglass_empty';
+    btn.disabled = true;
+    try {
+        const response = await fetch('{{ route("cart.replace") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ product_id: productId, quantity: quantity })
+        });
+        const data = await response.json();
+        if (data.status === 'success') {
+            icon.textContent = 'check';
+            btn.classList.replace('bg-primary', 'bg-success');
+            showCartToast('✓ Keranjang berhasil diganti!');
+            setTimeout(() => {
+                icon.textContent = original;
+                btn.classList.replace('bg-success', 'bg-primary');
+                btn.disabled = false;
+                window.location.reload(); 
+            }, 1000);
+        } else {
+            icon.textContent = original;
+            btn.disabled = false;
+            showCartToast((data.message || 'Gagal mengganti.'), true);
+        }
+    } catch(e) {
+        icon.textContent = original;
+        btn.disabled = false;
+        showCartToast('Koneksi bermasalah.', true);
+    }
+}
+
 function showCartToast(msg, isError = false) {
     const t = document.createElement('div');
     t.textContent = msg;
-    t.className = `fixed bottom-6 left-1/2 -translate-x-1/2 text-white text-label-md px-5 py-3 rounded-full shadow-xl z-50 transition-all ${isError ? 'bg-error' : 'bg-on-surface'}`;
+    t.className = `fixed top-6 left-1/2 -translate-x-1/2 text-white text-label-md px-5 py-3 rounded-full shadow-xl z-[100] transition-all whitespace-nowrap ${isError ? 'bg-error' : 'bg-primary'}`;
     document.body.appendChild(t);
     setTimeout(() => t.remove(), 2500);
 }

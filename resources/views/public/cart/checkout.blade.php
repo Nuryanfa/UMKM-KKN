@@ -9,6 +9,20 @@
         <p class="font-body-md text-body-md text-on-surface-variant">Lengkapi data di bawah ini untuk melanjutkan pesanan Anda.</p>
     </div>
     
+    @if(session('error'))
+    <div class="bg-error-container text-error px-4 py-3 rounded-lg flex items-start gap-2 shadow-sm">
+        <span class="material-symbols-outlined shrink-0">error</span>
+        <span class="font-body-md text-body-md mt-0.5">{{ session('error') }}</span>
+    </div>
+    @endif
+    
+    @if(session('success'))
+    <div class="bg-success/10 text-success px-4 py-3 rounded-lg flex items-start gap-2 shadow-sm">
+        <span class="material-symbols-outlined shrink-0">check_circle</span>
+        <span class="font-body-md text-body-md mt-0.5">{{ session('success') }}</span>
+    </div>
+    @endif
+    
     <form action="{{ route('cart.process') }}" method="POST" class="flex flex-col gap-stack-lg">
         @csrf
         <!-- Data Pembeli Section -->
@@ -54,7 +68,13 @@
             <div class="space-y-4">
                 @foreach($cart as $id => $details)
                 <div class="flex items-start gap-4 pb-4 border-b border-border-low-contrast">
-                    <img alt="{{ $details['name'] }}" class="w-20 h-20 object-cover rounded-lg bg-soft-beige" src="{{ asset('storage/' . $details['image']) }}" onerror="this.src='https://placehold.co/400x400?text=No+Image'"/>
+                    @if(isset($details['image']) && $details['image'])
+                        <img alt="{{ $details['name'] }}" class="w-20 h-20 object-cover rounded-lg bg-soft-beige" src="{{ asset('storage/' . $details['image']) }}" onerror="this.style.display='none'"/>
+                    @else
+                        <div class="w-20 h-20 rounded-lg bg-soft-beige flex items-center justify-center text-secondary">
+                            <span class="material-symbols-outlined text-[32px]">image</span>
+                        </div>
+                    @endif
                     <div class="flex-grow">
                         <h3 class="font-label-md text-label-md text-on-background">{{ $details['name'] }}</h3>
                         <p class="font-body-md text-body-md text-on-surface-variant">Qty: {{ $details['quantity'] }}</p>

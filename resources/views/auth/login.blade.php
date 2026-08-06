@@ -68,6 +68,12 @@
             <form method="POST" action="{{ url('/login') }}" class="space-y-stack-md" id="loginForm">
                 @csrf
                 
+                <!-- Honeypot Field -->
+                <div style="display:none;">
+                    <label for="username_website">Leave this field blank</label>
+                    <input type="text" name="username_website" id="username_website" value="" autocomplete="off">
+                </div>
+                
                 <!-- Email/Username Field -->
                 <div>
                     <label class="block font-label-md text-label-md text-on-surface mb-unit" for="username">Email</label>

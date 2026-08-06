@@ -21,19 +21,30 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    /**
-     * Proses login
-     */
     public function login(Request $request)
     {
+        // HONEYPOT CHECK
+        if ($request->filled('username_website')) {
+            abort(403, 'Bot activity detected.');
+        }
+
         $credentials = $request->validate([
             'email'    => 'required|email',
             'password' => 'required',
         ]);
 
         $remember = $request->has('remember');
+        $lockoutKey = 'lockout_user_' . strtolower($request->email);
+        $attemptsKey = 'login_attempts_' . strtolower($request->email);
+
+        if (\Illuminate\Support\Facades\Cache::has($lockoutKey)) {
+            return back()->withErrors([
+                'email' => 'Akun Anda terkunci sementara (15 menit) karena terlalu banyak percobaan gagal.',
+            ])->onlyInput('email');
+        }
 
         if (Auth::attempt($credentials, $remember)) {
+            \Illuminate\Support\Facades\Cache::forget($attemptsKey);
             $request->session()->regenerate();
             
             // Cek apakah user aktif
@@ -50,8 +61,17 @@ class AuthController extends Controller
             return redirect()->intended(route('admin.dashboard'));
         }
 
+        $attempts = \Illuminate\Support\Facades\Cache::increment($attemptsKey);
+        if ($attempts >= 5) {
+            \Illuminate\Support\Facades\Cache::put($lockoutKey, true, now()->addMinutes(15));
+            \Illuminate\Support\Facades\Cache::forget($attemptsKey);
+            return back()->withErrors([
+                'email' => 'Akun Anda terkunci sementara (15 menit) karena terlalu banyak percobaan gagal.',
+            ])->onlyInput('email');
+        }
+
         return back()->withErrors([
-            'email' => 'Kredensial yang diberikan tidak cocok dengan data kami.',
+            'email' => 'Kredensial salah. Sisa percobaan: ' . (5 - $attempts),
         ])->onlyInput('email');
     }
 

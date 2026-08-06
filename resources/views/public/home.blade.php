@@ -60,7 +60,7 @@
         <p class="text-body-md font-body-md text-secondary max-w-2xl mx-auto">Temukan beragam karya otentik dan hasil bumi berkualitas dari Desa Rancamanyar.</p>
     </div>
     
-    <div class="flex overflow-x-auto snap-x sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 scrollbar-hide -mx-margin-mobile px-margin-mobile md:mx-0 md:px-0">
+    <div class="flex overflow-x-auto snap-x sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 py-4 scrollbar-hide">
         <!-- Kerajinan -->
         <a class="flex-shrink-0 w-[75vw] sm:w-auto snap-start group block relative isolate h-[360px] rounded-card overflow-hidden shadow-soft hover:shadow-premium transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100" href="{{ route('products.index', ['category' => 'kerajinan']) }}">
             <img alt="Kerajinan" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA13hiR8siZh5ULx2CS-Zi3wzFETgH5z5aLQDH1bVOg82vvyFx5UxHC93znKQY8g62KT7jVElTx-BNEyciW6h6bS99AVWVAmtYFLZi829JEE5_BWrROXv0in4s4eatnIuV7IWaoG3XXjkLh1lSebmWcYU-quBU1j-wxaWIXDDd4a6CQz216RHcO_fX56S3-qazzZvMWiDS-I5nSYSvf1KdxfGtSFRSuBkDpsuhgRzgQxI2TDNfpvmBC">
@@ -289,7 +289,10 @@ async function quickAddToCart(productId, btn) {
         } else if (data.status === 'conflict') {
             icon.textContent = original;
             btn.disabled = false;
-            showCartToast('Keranjang berisi produk dari UMKM lain. Lihat detail produk untuk mengganti.');
+            
+            if (confirm(`Keranjang Anda berisi produk dari UMKM ${data.current_umkm}. Ingin mengosongkan keranjang dan menggantinya dengan produk dari UMKM ${data.new_umkm}?`)) {
+                replaceCart(productId, 1, btn, icon, original);
+            }
         } else {
             icon.textContent = original;
             btn.disabled = false;
@@ -302,10 +305,46 @@ async function quickAddToCart(productId, btn) {
     }
 }
 
+async function replaceCart(productId, quantity, btn, icon, original) {
+    icon.textContent = 'hourglass_empty';
+    btn.disabled = true;
+    try {
+        const response = await fetch('{{ route("cart.replace") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ product_id: productId, quantity: quantity })
+        });
+        const data = await response.json();
+        if (data.status === 'success') {
+            icon.textContent = 'check';
+            btn.classList.replace('bg-primary', 'bg-success');
+            showCartToast('✓ Keranjang berhasil diganti!');
+            setTimeout(() => {
+                icon.textContent = original;
+                btn.classList.replace('bg-success', 'bg-primary');
+                btn.disabled = false;
+                window.location.reload(); 
+            }, 1000);
+        } else {
+            icon.textContent = original;
+            btn.disabled = false;
+            showCartToast((data.message || 'Gagal mengganti.'), true);
+        }
+    } catch(e) {
+        icon.textContent = original;
+        btn.disabled = false;
+        showCartToast('Koneksi bermasalah.', true);
+    }
+}
+
 function showCartToast(msg, isError = false) {
     const t = document.createElement('div');
     t.textContent = msg;
-    t.className = `fixed bottom-24 right-6 text-white text-label-md px-5 py-3 rounded-full shadow-xl z-50 transition-all ${isError ? 'bg-error' : 'bg-on-surface'}`;
+    t.className = `fixed top-6 left-1/2 -translate-x-1/2 text-white text-label-md px-5 py-3 rounded-full shadow-xl z-[100] transition-all whitespace-nowrap ${isError ? 'bg-error' : 'bg-primary'}`;
     document.body.appendChild(t);
     setTimeout(() => t.remove(), 2500);
 }
